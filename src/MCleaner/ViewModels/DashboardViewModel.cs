@@ -19,6 +19,7 @@ public partial class DashboardItemViewModel : ObservableObject
     public string? PrimaryPath { get; init; }
     public bool HasPath => !string.IsNullOrWhiteSpace(PrimaryPath);
     public ScanResult? ScanResult { get; init; }
+    public DateTime Modified { get; init; }
     public string? LargeFilePath { get; init; }
     public bool IsLargeFile => !string.IsNullOrWhiteSpace(LargeFilePath);
     public bool HasRegistry => ScanResult is { RegistryToDelete.Count: > 0 };
@@ -88,9 +89,9 @@ public partial class DashboardViewModel : ObservableObject
     public int SelectedCount => Groups.SelectMany(g => g.Items).Count(i => i.IsSelected);
     public long SelectedBytes => Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).Sum(i => i.SizeBytes);
     public string SelectedSummary => SelectedCount > 0
-        ? $"Dry-run preview: {SelectedCount} selected · {ScanResult.FormatBytes(SelectedBytes)} ready to reclaim"
+        ? $"Dry-run preview: {SelectedCount} selected · {ScanResult.FormatBytes(SelectedBytes)} selected for review"
         : HasScanned
-            ? "Your PC looks clean — no items selected."
+            ? "No items selected."
             : "Run a scan to preview reclaimable space across all 5 categories.";
     public bool CanCleanSelected => !IsBusy && SelectedCount > 0;
     public string CleanButtonLabel => SelectedCount > 0
@@ -202,7 +203,7 @@ public partial class DashboardViewModel : ObservableObject
     {
         if (!HasScanned) return;
         long junkBytes = Groups.Where(g => g.Key != "LargeFiles").Sum(g => g.TotalBytes);
-        int itemCount = Groups.Sum(g => g.ItemCount);
+        int itemCount = Groups.Where(g => g.Key != "LargeFiles").Sum(g => g.ItemCount);
         double mb = junkBytes / (1024.0 * 1024.0);
 
         int penalty = (int)Math.Min(45, mb / 40.0) + Math.Min(15, itemCount / 4);
@@ -245,6 +246,8 @@ public partial class DashboardViewModel : ObservableObject
         IsBusy = true;
         HasBanner = false;
         ScanProgress = 0;
+        HasScanned = false;
+        HealthLabel = "Scanning";
         HeroHeadline = "Scanning Your PC…";
         HeroSubtext = "Dry-run preview in progress — no files or registry keys will be modified.";
         LiveStatus = "Loading cleaning rules…";
@@ -259,19 +262,13 @@ public partial class DashboardViewModel : ObservableObject
         try
         {
             var paths = CleanerPageViewModel.DatabasePaths();
-            var allEntries = await Task.Run(() =>
-            {
-                var parser = new Winapp2Parser();
-                var detector = new DetectionService();
-                var parsed = new List<CleanerEntry>();
-                foreach (var p in paths.Where(File.Exists))
-                    parsed.AddRange(parser.Parse(p));
-
-                return parsed
-                    .Where(e => e.Default && detector.IsInstalled(e))
-                    .ToList();
-            }, token);
-
+            var catalogue = await CleanerPageViewModel.ReadCatalogueAsync(paths);
+            if (catalogue.Total == 0 && catalogue.Installed.Count == 0)
+                throw new InvalidDataException("No rules loaded. Check the databases in Settings.");
+            var settings = AppSettings.Instance;
+            var allEntries = catalogue.Installed.Where(e => settings.HasSavedCleanerSelection
+                ? settings.SelectedEntries.Contains(e.Name) : e.Default).ToList();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var totalSteps = Math.Max(1, allEntries.Count + 1);
             int done = 0;
 
@@ -296,9 +293,15 @@ public partial class DashboardViewModel : ObservableObject
                 if (res.TotalBytes <= 0 && res.FilesToDelete.Count == 0 && res.RegistryToDelete.Count == 0)
                     continue;
 
-                var groupKey = ClassifyEntry(entry, res);
-                var firstPath = res.FilesToDelete.FirstOrDefault();
-                var subtitle = BuildSubtitle(res);
+                if (entry.VolumeCache is null)
+                {
+                    res.FilesToDelete.RemoveAll(f => !seen.Add(f));
+                    res.TotalBytes = res.FilesToDelete.Sum(f => res.FileSizes.GetValueOrDefault(f));
+                    if (res.FilesToDelete.Count == 0 && res.RegistryToDelete.Count == 0) continue;
+                }
+                var groupKey = res.RegistryToDelete.Count > 0 ? "Registry" : ClassifyEntry(entry, res);
+                var firstPath = res.FilesToDelete.FirstOrDefault(Path.IsPathFullyQualified);
+                var subtitle = BuildSubtitle(res) + (string.IsNullOrEmpty(entry.Warning) ? "" : " • " + entry.Warning);
 
                 bucketed[groupKey].Add(new DashboardItemViewModel
                 {
@@ -308,7 +311,7 @@ public partial class DashboardViewModel : ObservableObject
                     SizeBytes = res.TotalBytes,
                     PrimaryPath = firstPath,
                     ScanResult = res,
-                    IsSelected = true,
+                    IsSelected = !entry.IsCustom && entry.VolumeCache is null && res.RegistryToDelete.Count == 0 && string.IsNullOrEmpty(entry.Warning),
                     OnSelectionChanged = NotifySelectionSummary
                 });
             }
@@ -324,6 +327,7 @@ public partial class DashboardViewModel : ObservableObject
 
             foreach (var lf in largeFiles)
             {
+                if (!seen.Add(lf.FullPath) || _cleaner.IsFileProtected(lf.FullPath)) continue;
                 bucketed["LargeFiles"].Add(new DashboardItemViewModel
                 {
                     GroupKey = "LargeFiles",
@@ -331,7 +335,7 @@ public partial class DashboardViewModel : ObservableObject
                     Subtitle = $"{lf.Folder} · Modified {lf.ModifiedText}",
                     SizeBytes = lf.SizeBytes,
                     PrimaryPath = lf.FullPath,
-                    LargeFilePath = lf.FullPath,
+                    LargeFilePath = lf.FullPath, Modified = lf.LastModified,
                     IsSelected = false, // Large personal files require explicit opt-in
                     OnSelectionChanged = NotifySelectionSummary
                 });
@@ -364,6 +368,13 @@ public partial class DashboardViewModel : ObservableObject
             HeroHeadline = "Scan Cancelled";
             HeroSubtext = "Click Scan PC anytime to run a fresh dry-run preview.";
             LiveStatus = "Cancelled.";
+            HealthLabel = "Not scanned";
+        }
+        catch (Exception)
+        {
+            HealthLabel = "Unavailable";
+            HeroHeadline = "Scan incomplete";
+            HeroSubtext = "Check the rule databases and folder permissions, then retry.";
         }
         finally
         {
@@ -372,158 +383,65 @@ public partial class DashboardViewModel : ObservableObject
         }
     }
 
-    public async Task CleanSingleItemAsync(DashboardItemViewModel item)
+    public Task CleanSingleItemAsync(DashboardItemViewModel item) => CleanAsync([item]);
+    public Task CleanSelectedAsync() => CleanAsync(Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).ToList());
+
+    private async Task CleanAsync(List<DashboardItemViewModel> selected)
     {
-        if (IsBusy) return;
-        IsBusy = true;
-        var sw = Stopwatch.StartNew();
-        try
-        {
-            string backupPath = "";
-            int removed = 0;
-            long reclaimed = 0;
-
-            if (item.IsLargeFile && item.LargeFilePath is { } fp && File.Exists(fp))
-            {
-                var len = new FileInfo(fp).Length;
-                await Task.Run(() => File.Delete(fp));
-                removed = 1;
-                reclaimed = len;
-            }
-            else if (item.ScanResult is { } sr)
-            {
-                if (sr.RegistryToDelete.Count > 0)
-                {
-                    LiveStatus = "Creating automatic registry backup…";
-                    var bk = await RegistryBackupService.BackupBeforeRegistryCleanAsync([sr]);
-                    backupPath = bk.BackupFolder ?? "";
-                }
-
-                var (count, bytes) = await _cleaner.CleanAsync(sr);
-                removed = count;
-                reclaimed = bytes;
-            }
-
-            RemoveItemFromGroup(item);
-            sw.Stop();
-
-            CleaningHistoryService.Append(new CleaningHistoryRecord
-            {
-                Timestamp = DateTime.Now,
-                ItemsCleaned = 1,
-                FilesRemoved = removed,
-                BytesReclaimed = reclaimed,
-                Categories = item.GroupKey,
-                BackupPath = backupPath,
-                DurationSeconds = sw.Elapsed.TotalSeconds
-            });
-
-            LastActionBanner = string.IsNullOrEmpty(backupPath)
-                ? $"Cleaned {item.Title} — {ScanResult.FormatBytes(reclaimed)} reclaimed."
-                : $"Cleaned {item.Title} — {ScanResult.FormatBytes(reclaimed)} reclaimed (registry backed up).";
-            HasBanner = true;
-        }
-        catch (Exception ex)
-        {
-            LastActionBanner = $"Could not clean {item.Title}: {ex.Message}";
-            HasBanner = true;
-        }
-        finally
-        {
-            IsBusy = false;
-            NotifySelectionSummary();
-            LoadDiskSummary();
-        }
-    }
-
-    public async Task CleanSelectedAsync()
-    {
-        var selected = Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).ToList();
         if (IsBusy || selected.Count == 0) return;
-
         _cts?.Dispose();
-        _cts = new CancellationTokenSource();
+        _cts = new();
         var token = _cts.Token;
-
         IsBusy = true;
         HasBanner = false;
-        ScanProgress = 0;
-        var sw = Stopwatch.StartNew();
-
+        var watch = Stopwatch.StartNew();
+        int removed = 0, completed = 0;
+        long reclaimed = 0;
+        var categories = new HashSet<string>();
+        var backups = new List<string>();
         try
         {
-            // Automatic registry backup before any registry cleaning
-            var regResults = selected
-                .Select(i => i.ScanResult)
-                .OfType<ScanResult>()
-                .Where(r => r.RegistryToDelete.Count > 0)
-                .ToList();
-
-            string backupPath = "";
-            if (regResults.Count > 0)
+            for (int i = 0; i < selected.Count && !token.IsCancellationRequested; i++)
             {
-                LiveStatus = "Creating automatic registry backup before cleaning…";
-                var backup = await RegistryBackupService.BackupBeforeRegistryCleanAsync(regResults, token);
-                backupPath = backup.BackupFolder ?? "";
-            }
-
-            int totalRemoved = 0;
-            long totalReclaimed = 0;
-            var cleanedCategories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-            for (int i = 0; i < selected.Count; i++)
-            {
-                token.ThrowIfCancellationRequested();
                 var item = selected[i];
                 LiveStatus = $"Cleaning {item.Title}…";
-                ScanProgress = Math.Round((i + 1) * 100.0 / selected.Count, 1);
-
+                ScanProgress = 100.0 * i / selected.Count;
                 try
                 {
-                    if (item.IsLargeFile && item.LargeFilePath is { } fp && File.Exists(fp))
+                    int count;
+                    long bytes;
+                    if (item.LargeFilePath is { } path)
                     {
-                        var len = new FileInfo(fp).Length;
-                        await Task.Run(() => File.Delete(fp), token);
-                        totalRemoved += 1;
-                        totalReclaimed += len;
-                        cleanedCategories.Add(item.GroupKey);
-                        RemoveItemFromGroup(item);
+                        FileSafety.Recycle(path, item.SizeBytes, item.Modified);
+                        count = 1;
+                        bytes = 0; // space is not reclaimed until the Recycle Bin is emptied
                     }
-                    else if (item.ScanResult is { } sr)
+                    else if (item.ScanResult is { } result)
                     {
-                        var (count, bytes) = await _cleaner.CleanAsync(sr, null, token);
-                        totalRemoved += count;
-                        totalReclaimed += bytes;
-                        cleanedCategories.Add(item.GroupKey);
-                        RemoveItemFromGroup(item);
+                        // Finish one rule at a time; cancellation occurs between rules.
+                        (count, bytes) = await _cleaner.CleanAsync(result);
+                        if (result.BackupFolder.Length > 0) backups.Add(result.BackupFolder);
                     }
+                    else continue;
+                    if (count == 0 && bytes == 0) continue;
+                    removed += count;
+                    reclaimed += bytes;
+                    completed++;
+                    categories.Add(item.GroupKey);
+                    RemoveItemFromGroup(item);
                 }
-                catch { /* skip locked items cleanly */ }
+                catch (Exception) { /* Keep failed rules visible for review. */ }
             }
-
-            sw.Stop();
             CleaningHistoryService.Append(new CleaningHistoryRecord
             {
-                Timestamp = DateTime.Now,
-                ItemsCleaned = selected.Count,
-                FilesRemoved = totalRemoved,
-                BytesReclaimed = totalReclaimed,
-                Categories = string.Join(", ", cleanedCategories),
-                BackupPath = backupPath,
-                DurationSeconds = sw.Elapsed.TotalSeconds
+                ItemsCleaned = completed, FilesRemoved = removed, BytesReclaimed = reclaimed,
+                Categories = string.Join(", ", categories), BackupPath = string.Join("; ", backups),
+                DurationSeconds = watch.Elapsed.TotalSeconds
             });
-
-            HeroHeadline = $"{ScanResult.FormatBytes(totalReclaimed)} Reclaimed";
-            HeroSubtext = string.IsNullOrEmpty(backupPath)
-                ? $"Removed {totalRemoved:N0} items in {sw.Elapsed.TotalSeconds:0.1}s. Saved to Cleaning History."
-                : $"Removed {totalRemoved:N0} items in {sw.Elapsed.TotalSeconds:0.1}s. Registry backed up to {Path.GetFileName(backupPath)}.";
-            LastActionBanner = HeroSubtext;
-            HasBanner = true;
-            LiveStatus = "Cleanup complete.";
-        }
-        catch (OperationCanceledException)
-        {
-            LastActionBanner = "Cleanup cancelled.";
+            HeroHeadline = $"{ScanResult.FormatBytes(reclaimed)} reclaimed";
+            HeroSubtext = $"{removed} items processed. {selected.Count - completed} rules skipped or unfinished. Scan again to check remaining files.";
+            LastActionBanner = (token.IsCancellationRequested ? "Cancelled. " : "") + HeroSubtext +
+                (backups.Count > 0 ? $" Backups: {RegistryBackupService.BackupsRoot}" : "");
             HasBanner = true;
         }
         finally
@@ -536,29 +454,19 @@ public partial class DashboardViewModel : ObservableObject
 
     public void ExcludeItem(DashboardItemViewModel item)
     {
+        if (IsBusy) return;
         var settings = AppSettings.Instance;
-        string? rule = null;
-
-        if (!string.IsNullOrWhiteSpace(item.PrimaryPath))
+        if (item.LargeFilePath is { } file)
         {
-            var dir = Path.GetDirectoryName(item.PrimaryPath);
-            var file = Path.GetFileName(item.PrimaryPath);
-            rule = item.IsLargeFile && !string.IsNullOrEmpty(dir) && !string.IsNullOrEmpty(file)
-                ? $"FILE|{dir}|{file}"
-                : !string.IsNullOrEmpty(dir) ? $"PATH|{dir}" : null;
-        }
-        else if (item.ScanResult?.RegistryToDelete.FirstOrDefault() is { } reg)
-        {
-            rule = $"REG|{reg.KeyPath}";
-        }
-
-        if (rule is not null && !settings.GlobalExclusions.Contains(rule, StringComparer.OrdinalIgnoreCase))
-        {
-            settings.GlobalExclusions.Add(rule);
+            settings.GlobalExclusions.Add($"FILE|{Path.GetDirectoryName(file)}|{Path.GetFileName(file)}");
             settings.GlobalExclusionsEnabled = true;
-            settings.Save();
         }
-
+        else
+        {
+            settings.GlobalExclusions.Add($"RULE|{item.Title}");
+            settings.GlobalExclusionsEnabled = true;
+        }
+        settings.Save();
         RemoveItemFromGroup(item);
         LastActionBanner = $"Added {item.Title} to Whitelist / Exclusions.";
         HasBanner = true;
@@ -586,7 +494,7 @@ public partial class DashboardViewModel : ObservableObject
         var lines = new List<string>
         {
             $"Total items selected: {selected.Count}",
-            $"Estimated space to reclaim: {ScanResult.FormatBytes(selected.Sum(i => i.SizeBytes))}",
+            $"Selected size (large files go to Recycle Bin): {ScanResult.FormatBytes(selected.Sum(i => i.SizeBytes))}",
             ""
         };
 
@@ -597,11 +505,13 @@ public partial class DashboardViewModel : ObservableObject
             lines.Add($"• {g.Title}: {gSel.Count} item(s) — {ScanResult.FormatBytes(gSel.Sum(i => i.SizeBytes))}");
         }
 
+        foreach (var item in selected)
+            lines.Add($"{item.Title} — {item.SizeText} {item.ScanResult?.Entry.Warning} {item.LargeFilePath}");
         var regCount = selected.Sum(i => i.ScanResult?.RegistryToDelete.Count ?? 0);
         if (regCount > 0)
         {
             lines.Add("");
-            lines.Add($"Automatic safety: {regCount} registry key(s)/value(s) will be backed up to %AppData%\\MCleaner\\Backups before removal.");
+            lines.Add($"Automatic safety: {regCount} registry key(s)/value(s) will be backed up to %LocalAppData%\\MCleaner\\Backups before removal.");
         }
 
         return string.Join(Environment.NewLine, lines);

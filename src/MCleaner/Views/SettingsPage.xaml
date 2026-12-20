@@ -7,15 +7,16 @@
 
     <!-- Clean settings shell: section list left, elevated card right -->
     <Grid Margin="12">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="196" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
         <ListView x:Name="SettingsNav"
-                  Margin="0,4,12,0"
+                  Margin="0,0,0,10" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollMode="Enabled"
                   Padding="0"
                   SelectionChanged="SettingsNav_SelectionChanged">
+            <ListView.ItemsPanel><ItemsPanelTemplate><ItemsStackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListView.ItemsPanel>
             <ListViewItem x:Uid="SettingsNavGeneral" Tag="General" />
             <ListViewItem x:Uid="SettingsNavExclusions" Tag="Exclusions" />
             <ListViewItem x:Uid="SettingsNavTasks" Tag="Tasks" />
@@ -26,7 +27,7 @@
             <ListViewItem x:Uid="SettingsNavAbout" Tag="About" />
         </ListView>
 
-        <Border Grid.Column="1"
+        <Border Grid.Row="1"
                 Background="{ThemeResource ShellContentBrush}"
                 BorderBrush="{ThemeResource ShellHairlineBrush}"
                 BorderThickness="1"

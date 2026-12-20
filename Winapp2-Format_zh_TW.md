@@ -1,6 +1,6 @@
 # Winapp2.ini 格式規範
 
-FluentCleaner 讀取 winapp2.ini 檔案時支援的所有設定項快速參考。
+MCleaner 讀取 winapp2.ini 檔案時支援的所有設定項快速參考。
 
 ---
 

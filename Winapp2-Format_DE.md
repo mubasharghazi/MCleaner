@@ -1,6 +1,6 @@
 # Winapp2.ini – Unterstützte Felder
 
-Referenz für alle Felder die FluentCleaner beim Parsen und Ausführen versteht.
+Referenz für alle Felder die MCleaner beim Parsen und Ausführen versteht.
 
 ---
 

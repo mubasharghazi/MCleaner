@@ -29,7 +29,7 @@ public sealed partial class SelectionPresetDialog : ContentDialog
         {
             _previous = dialog._ownCode;
             cleaner.ApplySelection(match.Found);
-            cleaner.AnalyzeCommand.Execute(null);
+
         }
         else if (result == ContentDialogResult.Secondary && SelectionPreset.TryParse(_previous ?? "") is { } previous)
         {

@@ -23,12 +23,6 @@
   <!-- Main Window — donation TeachingTip -->
   <data name="BtnNewTab.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Новая вкладка</value></data>
   <data name="BtnDetailClose.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Закрыть сведения</value></data>
-  <data name="DonationBanner.Title"><value>Нравится MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Если это приложение экономит ваше время, подумайте о поддержке его разработки.</value></data>
-  <data name="Donation_OtherAmount"><value>Другая сумма…</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Может быть, позже</value></data>
 
   <!-- Apps and Windows tweaks -->
   <data name="NavApps.Content"><value>Приложения</value></data>
@@ -230,8 +224,8 @@
   <data name="SettingsTitle.Text"><value>Настройки</value></data>
   <!-- Settings Page — donation InfoBar -->
   <data name="LblDownloading.Text"><value>Загрузка…</value></data>
-  <data name="DonationBar.Title"><value>MCleaner становится открытым исходным кодом.</value></data>
-  <data name="DonationBar.Message"><value>Вложено много работы — если это помогает вам и вы хотите сказать спасибо, пожертвование будет очень значимым. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Внешний вид</value></data>
   <data name="LblTheme.Text"><value>Тема приложения</value></data>
   <data name="LblThemeDesc.Text"><value>Выберите, как MCleaner выглядит на вашем устройстве.</value></data>
@@ -304,7 +298,7 @@
   <data name="BtnImport.Content"><value>Импорт</value></data>
   <data name="LblPortableActive.Text"><value>📦 Портативный режим активен — настройки хранятся рядом с exe</value></data>
   <data name="SectionAbout.Text"><value>О программе</value></data>
-  <data name="LblCopyright.Text"><value>© 2026 Belim</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>Сообщить о проблеме</value></data>
@@ -441,7 +435,7 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Настройки и прочее</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>Меню приложения</value></data>
   <data name="AppMenuSettings.Text"><value>Настройки</value></data>
-  <data name="AppMenuDonate.Text"><value>Поддержать проект</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Проверить обновления</value></data>
   <data name="ShareSelection.Text"><value>Поделиться выбором</value></data>
   <data name="SC_Title"><value>SelectionPreset</value></data>

@@ -19,7 +19,7 @@
                            Style="{StaticResource BodyStrongTextBlockStyle}" />
                 <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
                     <!-- link is fine for X, every link counts as 23 chars there -->
-                    <Button x:Name="CopyLinkButton" Click="CopyLink_Click">
+                    <Button x:Name="CopyLinkButton" Visibility="Collapsed" Click="CopyLink_Click">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon x:Name="CopyLinkGlyph" Glyph="&#xE71B;" FontSize="14" />
                             <TextBlock x:Name="CopyLinkText" />

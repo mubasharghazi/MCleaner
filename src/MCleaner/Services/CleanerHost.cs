@@ -10,6 +10,7 @@ internal sealed class CleanerHost : ICleanerHost
     public IEnumerable<string> CookieDomainsToKeep => Settings.CookieDomainsToKeep;                                         // Cookie Manager keep list
 
     public string DeletedFile(string path)               => ResourceService.Fmt("Prog_Deleted", path);                         // status text "deleted <file>"
+    public string BackupRegistry(IEnumerable<MCleaner.Models.RegistryItemToDelete> items, CancellationToken token) => RegistryBackupService.Export(items, token);
     public string DeletedRegistry(string item)           => ResourceService.Fmt("Prog_Registry", item);                        // status text "deleted <registry key>"
     public string CleanedCookies(int count, string path) => ResourceService.Fmt("Cleaning_CleanedCookies", count, path);       // status text "<n> cookies removed"
 }

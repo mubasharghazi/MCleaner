@@ -18,11 +18,6 @@
   <data name="NavCustom.Content"><value>カスタム</value></data>
   <data name="SearchBox.PlaceholderText"><value>検索</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>MCleanerを気に入っていただけましたか？</value></data>
-  <data name="DonationBanner.Subtitle"><value>このアプリが時間の節約に役立ったら、開発への支援をご検討ください。</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>後で検討する</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -120,8 +115,8 @@
   ============================================================ -->
   <data name="SettingsTitle.Text"><value>設定</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>MCleanerはオープンソース化を進めています。</value></data>
-  <data name="DonationBar.Message"><value>このアプリの開発には多くの時間をかけています。役に立ったと感じたら、感謝の気持ちとして寄付していただけると大きな支えになります。♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>外観</value></data>
   <data name="LblTheme.Text"><value>アプリのテーマ</value></data>
   <data name="LblThemeDesc.Text"><value>デバイス上でのMCleanerの外観を選択します。</value></data>
@@ -177,7 +172,7 @@
   <data name="BtnImport.Content"><value>インポート</value></data>
   <data name="LblPortableActive.Text"><value>📦 ポータブルモード有効 — 設定は実行ファイルと同じ場所に保存されます</value></data>
   <data name="SectionAbout.Text"><value>このアプリについて</value></data>
-  <data name="LblCopyright.Text"><value>Made by MachXel Technologies</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>問題を報告</value></data>
@@ -286,6 +281,6 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>設定など</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>App menu</value></data>
   <data name="AppMenuSettings.Text"><value>設定</value></data>
-  <data name="AppMenuDonate.Text"><value>プロジェクトを支援</value></data>
+
   <data name="AppMenuUpdates.Text"><value>更新を確認</value></data>
 </root>

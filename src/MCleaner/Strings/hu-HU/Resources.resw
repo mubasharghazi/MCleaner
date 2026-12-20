@@ -18,11 +18,6 @@
   <data name="NavCustom.Content"><value>Egyéni</value></data>
   <data name="SearchBox.PlaceholderText"><value>Keresés</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>Tetszik a MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Ha ez az alkalmazás időt spórol neked, fontold meg a fejlesztés támogatását.</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Talán később</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -120,8 +115,8 @@
   ============================================================ -->
   <data name="SettingsTitle.Text"><value>Beállítások</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>A MCleaner nyílt forráskódúvá válik.</value></data>
-  <data name="DonationBar.Message"><value>Sok munka fekszik ebben a projektben — ha segít neked, és szívesen megköszönnéd, egy adomány sokat jelentene. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Megjelenés</value></data>
   <data name="LblTheme.Text"><value>Alkalmazás témája</value></data>
   <data name="LblThemeDesc.Text"><value>Válaszd ki, hogyan nézzen ki a MCleaner az eszközödön.</value></data>
@@ -177,7 +172,7 @@
   <data name="BtnImport.Content"><value>Importálás</value></data>
   <data name="LblPortableActive.Text"><value>📦 Hordozható mód aktív — a beállítások az exe mellett tárolódnak</value></data>
   <data name="SectionAbout.Text"><value>Névjegy</value></data>
-  <data name="LblCopyright.Text"><value>Made by MachXel Technologies</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>Hiba bejelentése</value></data>
@@ -286,6 +281,6 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Beállítások és egyebek</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>App menu</value></data>
   <data name="AppMenuSettings.Text"><value>Beállítások</value></data>
-  <data name="AppMenuDonate.Text"><value>Projekt támogatása</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Frissítések keresése</value></data>
 </root>

@@ -15,8 +15,12 @@ public sealed partial class HomePage : Page
 
     private async void RowClean_Click(object sender, RoutedEventArgs e)
     {
-        if (ExtractItem(sender) is { } item)
-            await ViewModel.CleanSingleItemAsync(item);
+        if (ViewModel.IsBusy || ExtractItem(sender) is not { } item) return;
+        var dialog = new ContentDialog { XamlRoot = XamlRoot, RequestedTheme = ActualTheme,
+            Title = item.IsLargeFile ? "Move to Recycle Bin?" : "Clean this rule permanently?",
+            Content = $"{item.Title} • {item.SizeText}\n{item.Subtitle}\n{item.LargeFilePath}",
+            PrimaryButtonText = "Continue", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close };
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary) await ViewModel.CleanSingleItemAsync(item);
     }
 
     private void RowExclude_Click(object sender, RoutedEventArgs e)
@@ -72,7 +76,7 @@ public sealed partial class HomePage : Page
             },
             PrimaryButtonText = "Clean Selected",
             CloseButtonText = "Cancel",
-            DefaultButton = ContentDialogButton.Primary
+            DefaultButton = ContentDialogButton.Close
         };
 
         if (await dialog.ShowAsync() == ContentDialogResult.Primary)

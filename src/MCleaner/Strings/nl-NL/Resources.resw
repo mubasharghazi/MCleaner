@@ -21,11 +21,6 @@
   <data name="NavCustom.Content"><value>Aangepast</value></data>
   <data name="SearchBox.PlaceholderText"><value>Zoeken</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>Bevalt MCleaner je?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Als deze app je tijd bespaart, overweeg dan om de ontwikkeling ervan te steunen.</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Misschien later</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -123,8 +118,8 @@
   ============================================================ -->
   <data name="SettingsTitle.Text"><value>Instellingen</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>MCleaner wordt open source.</value></data>
-  <data name="DonationBar.Message"><value>Ik heb hier veel werk in gestoken — als je er iets aan hebt en wilt bedanken, dan zou een donatie veel voor mij betekenen. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Uiterlijk</value></data>
   <data name="LblTheme.Text"><value>App-thema</value></data>
   <data name="LblThemeDesc.Text"><value>Kies hoe MCleaner er op je apparaat uitziet.</value></data>
@@ -180,7 +175,7 @@
   <data name="BtnImport.Content"><value>Importeren</value></data>
   <data name="LblPortableActive.Text"><value>📦 Draagbare modus actief — instellingen opgeslagen naast het exe-bestand</value></data>
   <data name="SectionAbout.Text"><value>Over</value></data>
-  <data name="LblCopyright.Text"><value>© 2026 Een Belim-app maken</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>Een probleem melden</value></data>
@@ -289,6 +284,6 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Instellingen en meer</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>App menu</value></data>
   <data name="AppMenuSettings.Text"><value>Instellingen</value></data>
-  <data name="AppMenuDonate.Text"><value>Steun het project</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Controleer op updates</value></data>
 </root>

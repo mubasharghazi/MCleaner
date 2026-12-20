@@ -25,12 +25,6 @@
   <data name="BtnNewTab.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Yeni sekme</value></data>
   <data name="BtnDetailClose.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Kapat</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>MCleaner'ı beğendiniz mi?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Bu uygulama size zaman kazandırıyorsa geliştirilmesine destek olmayı düşünebilirsiniz.</value></data>
-  <data name="Donation_OtherAmount"><value>Diğer tutar…</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Belki daha sonra</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -252,8 +246,8 @@
   <!-- Settings Page — database download progress -->
   <data name="LblDownloading.Text"><value>İndiriliyor…</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>MCleaner'ı Destekleyin</value></data>
-  <data name="DonationBar.Message"><value>Ücretsiz, reklamsız, Pro sürümü yok. MCleaner size birkaç GB kazandırdıysa, küçük bir bahşiş projeyi ayakta tutar. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Görünüm</value></data>
   <data name="LblTheme.Text"><value>Uygulama teması</value></data>
   <data name="LblThemeDesc.Text"><value>MCleaner'ın cihazınızda nasıl görüneceğini seçin.</value></data>
@@ -327,7 +321,7 @@ Satır başına bir kural: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Softwa
   <data name="BtnImport.Content"><value>İçe aktar</value></data>
   <data name="LblPortableActive.Text"><value>📦 Taşınabilir mod etkin — ayarlar exe'nin yanında saklanıyor</value></data>
   <data name="SectionAbout.Text"><value>Hakkında</value></data>
-  <data name="LblCopyright.Text"><value>© 2026 Bir Belim uygulamasıdır</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>Web sitesi</value></data>
   <data name="BtnReportIssue.Content"><value>Sorun bildir</value></data>
@@ -466,7 +460,7 @@ Satır başına bir kural: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Softwa
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Ayarlar ve daha fazlası</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>Uygulama menüsü</value></data>
   <data name="AppMenuSettings.Text"><value>Ayarlar</value></data>
-  <data name="AppMenuDonate.Text"><value>Projeyi destekle</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Güncellemeleri denetle</value></data>
   <data name="ShareSelection.Text"><value>Seçimi paylaş</value></data>
   <data name="SC_Title"><value>SelectionPreset</value></data>

@@ -177,7 +177,7 @@ public partial class CleanerPageViewModel : ObservableObject
     }
 
     // parse, dedupe, installed check, custom entries;no UI, so it can run before the page exists
-    private static Task<Catalogue> ReadCatalogueAsync(IList<string> paths) => Task.Run(async () =>
+    internal static Task<Catalogue> ReadCatalogueAsync(IList<string> paths) => Task.Run(async () =>
     {
         var parser = new Winapp2Parser();
         var all = new List<CleanerEntry>();

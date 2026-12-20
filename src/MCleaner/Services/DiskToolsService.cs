@@ -22,6 +22,9 @@ public sealed class DuplicateFileEntry
     public string Folder { get; init; } = "";
     public string HashPrefix { get; init; } = "";
     public long SizeBytes { get; init; }
+    public DateTime Modified { get; init; }
+    public string KeepPath { get; init; } = "";
+    public bool CanRemove => !IsPrimaryCopy;
     public bool IsPrimaryCopy { get; init; }
 
     public string SizeText => ScanResult.FormatBytes(SizeBytes);
@@ -159,7 +162,7 @@ public static class DiskToolsService
                         Folder = f.DirectoryName ?? "",
                         HashPrefix = kv.Key[..8],
                         SizeBytes = f.Length,
-                        IsPrimaryCopy = i == 0
+                        IsPrimaryCopy = i == 0, Modified = f.LastWriteTime, KeepPath = ordered[0].FullName
                     });
                 }
             }

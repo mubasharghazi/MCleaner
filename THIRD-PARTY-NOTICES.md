@@ -41,8 +41,8 @@ SOFTWARE.
 
 - **Project:** Winapp2.ini
 - **Repository:** https://github.com/MoscaDotTo/Winapp2
-- **License:** Creative Commons Zero (CC0 1.0 Universal) / Public Domain community signatures
-- **Usage:** Bundled cleaning signatures (`Winapp2.ini`, `Winsys.ini`, `Winsys2.ini`).
+- **License:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) — Winapp2 project contributors
+- **Usage:** Bundled custom Winapp2.ini from FluentCleaner, redistributed under the same license. See the database header for attribution.
 
 ---
 
