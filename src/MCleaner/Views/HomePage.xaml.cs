@@ -79,10 +79,6 @@ public sealed partial class HomePage : Page
             await ViewModel.CleanSelectedAsync();
     }
 
-    private static DashboardItemViewModel? ExtractItem(object sender) => sender switch
-    {
-        FrameworkElement { Tag: DashboardItemViewModel vm } => vm,
-        MenuFlyoutItem { Tag: DashboardItemViewModel vm } => vm,
-        _ => null
-    };
+    private static DashboardItemViewModel? ExtractItem(object sender) =>
+        sender is FrameworkElement { Tag: DashboardItemViewModel vm } ? vm : null;
 }

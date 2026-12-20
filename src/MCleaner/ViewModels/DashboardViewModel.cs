@@ -261,12 +261,14 @@ public partial class DashboardViewModel : ObservableObject
             var paths = CleanerPageViewModel.DatabasePaths();
             var allEntries = await Task.Run(() =>
             {
+                var parser = new Winapp2Parser();
+                var detector = new DetectionService();
                 var parsed = new List<CleanerEntry>();
                 foreach (var p in paths.Where(File.Exists))
-                    parsed.AddRange(Winapp2Parser.Parse(p));
+                    parsed.AddRange(parser.Parse(p));
 
                 return parsed
-                    .Where(e => e.Default && DetectionService.IsInstalled(e))
+                    .Where(e => e.Default && detector.IsInstalled(e))
                     .ToList();
             }, token);
 
