@@ -13,7 +13,7 @@
   <Identity
     Name="MachXel.MCleaner"
     Publisher="CN=F13E031E-96EC-4477-B06B-C12218AAE0DC"
-    Version="26.12.26.0" />
+    Version="1.0.1.0" />
 
   <Properties>
     <DisplayName>MCleaner</DisplayName>

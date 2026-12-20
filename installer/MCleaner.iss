@@ -2,7 +2,7 @@
 ; Made by MachXel Technologies
 
 #define MyAppName "MCleaner"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "MachXel Technologies"
 #define MyAppURL "https://github.com/mubasharghazi/MCleaner"
 #define MyAppExeName "MCleaner.exe"
@@ -11,6 +11,7 @@
 AppId={{8D4F6A2E-5C3B-4A1E-9B7D-2F6C8A1E4D90}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+VersionInfoVersion={#MyAppVersion}.0
 AppVerName={#MyAppName} {#MyAppVersion} — Made by {#MyAppPublisher}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}

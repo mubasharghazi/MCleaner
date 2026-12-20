@@ -54,6 +54,7 @@ jobs:
           Write-Host "CompanyName:     $($vi.CompanyName)"
           Write-Host "FileDescription: $($vi.FileDescription)"
           Write-Host "FileVersion:     $($vi.FileVersion)"
+          if ($vi.FileVersion -ne "$(Get-Content version.txt).0") { throw 'Unexpected version' }
           if ($vi.ProductName -ne "MCleaner") { throw "Unexpected ProductName: $($vi.ProductName)" }
           if ($vi.CompanyName -ne "MachXel Technologies") { throw "Unexpected CompanyName: $($vi.CompanyName)" }
           if (-not (Test-Path "publish\MCleaner-win-x64\LICENSE")) { throw "Missing LICENSE in publish output" }
@@ -159,6 +160,14 @@ jobs:
           Remove-Item $pfx -Force
           if ($status -ne 0) { throw "Signing failed" }
 
+      - name: Silent install, compare installed files and uninstall
+        timeout-minutes: 5
+        shell: pwsh
+        run: ./tests/installer.ps1
+
+      - name: Verify archives, compiled About, footer and attribution
+        run: python tests/release.py local
+
       - name: Upload portable ZIP artifact
         uses: actions/upload-artifact@v4
         with:
@@ -184,6 +193,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          fail_on_unmatched_files: true
+          make_latest: 'true'
           name: MCleaner ${{ github.ref_name }} — Made by MachXel Technologies
           body: |
             ## MCleaner ${{ github.ref_name }}
@@ -197,8 +208,22 @@ jobs:
             - **MCleaner-Source.zip** — Clean full source code (without `bin`, `obj`, `.git`, or build output)
 
             ### Open-Source Notice
-            Cleaning engine derived from the MIT-licensed [FluentCleaner](https://github.com/builtbybel/FluentCleaner) project (`Copyright (c) 2026 A Belim app creation`) and community `Winapp2.ini` rules. See `THIRD-PARTY-NOTICES.md`.
+            Cleaning engine derived from the MIT-licensed [FluentCleaner](https://github.com/builtbybel/FluentCleaner) project (`Copyright (c) 2026 A Belim app creation`) and community `Winapp2.ini` rules (CC BY-SA 4.0). See `THIRD-PARTY-NOTICES.md`.
           files: |
             dist/MCleaner-Setup.exe
             dist/MCleaner-win-x64.zip
             dist/MCleaner-Source.zip
+
+      - name: Mark v1.0.0 as superseded
+        if: github.ref == 'refs/tags/v1.0.1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release edit v1.0.0 --prerelease --title SUPERSEDED
+          --notes "Do not use this version. It lacks dashboard and registry backup safety fixes. Download [MCleaner v1.0.1](https://github.com/mubasharghazi/MCleaner/releases/tag/v1.0.1) instead."
+
+      - name: Download published assets, compare bytes and attach SHA256SUMS.txt
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tests/release.py remote
