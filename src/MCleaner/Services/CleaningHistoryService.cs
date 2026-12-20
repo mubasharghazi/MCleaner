@@ -42,6 +42,7 @@ public static class CleaningHistoryService
     {
         try
         {
+            if (!AppSettings.Instance.CleanHistoryEnabled) return;
             var list = Load();
             list.Insert(0, record);
             if (list.Count > 200) list.RemoveRange(200, list.Count - 200);

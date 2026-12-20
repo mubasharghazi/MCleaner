@@ -16,6 +16,7 @@ public interface ICleanerHost
     IEnumerable<string> GlobalExclusions { get; }      // ExcludeKey lines from Settings, empty while switched off
     IEnumerable<string> CookieDomainsToKeep { get; }   // Cookie Manager keep list
     string DeletedFile(string path);                   // progress lines, already translated
+    string BackupRegistry(IEnumerable<RegistryItemToDelete> items, CancellationToken token);
     string DeletedRegistry(string item);
     string CleanedCookies(int count, string path);
 }
@@ -27,6 +28,8 @@ public interface ICleanerHost
 public class CleaningService(ICleanerHost host)
 {
     private readonly PathExpander _expander = new();
+
+    public bool IsFileProtected(string path) => IsProtected(path) || IsExcluded(path, BuildFileExclusions(new CleanerEntry()));
 
     // --- Public api --------------------------------------------------
     public Task<ScanResult> AnalyzeAsync(CleanerEntry entry, IProgress<string>? progress = null, CancellationToken token = default)
@@ -42,6 +45,7 @@ public class CleaningService(ICleanerHost host)
        inflate the reported size for no reason. */
     private ScanResult Analyze(CleanerEntry entry, IProgress<string>? progress, CancellationToken token = default)
     {
+        if (IsRuleExcluded(entry)) return new ScanResult { Entry = entry };
         if (entry.VolumeCache is not null) return WinSysCleaner.Analyze(entry, token);
 
         var result = new ScanResult { Entry = entry };
@@ -184,6 +188,10 @@ public class CleaningService(ICleanerHost host)
     // gives back how many items and bytes really went
     private (int count, long bytes) Clean(ScanResult result, IProgress<string>? progress, CancellationToken token = default)
     {
+        if (IsRuleExcluded(result.Entry)) return (0, 0);
+        if (result.RegistryToDelete.Count > 0)
+            result.BackupFolder = host.BackupRegistry(result.RegistryToDelete, token);
+        token.ThrowIfCancellationRequested();
         if (result.Entry.VolumeCache is not null) return WinSysCleaner.Clean(result, progress, token);
 
         int count = 0;
@@ -342,8 +350,10 @@ public class CleaningService(ICleanerHost host)
 
     // per-entry ExcludeKeys from the INI plus the global ones from Settings, which override everything.
     // the file side skips REG lines, the registry side takes only those
+    private bool IsRuleExcluded(CleanerEntry entry) => host.GlobalExclusions.Contains("RULE|" + entry.Name, StringComparer.OrdinalIgnoreCase);
+
     private IEnumerable<ExcludeKeyEntry> AllExclusions(CleanerEntry entry) =>
-        entry.ExcludeKeys.Concat(host.GlobalExclusions.Select(ExcludeKeyEntry.Parse));
+        entry.ExcludeKeys.Concat(host.GlobalExclusions.Where(x => !x.StartsWith("RULE|", StringComparison.OrdinalIgnoreCase)).Select(ExcludeKeyEntry.Parse));
 
     private List<ExclusionRule> BuildFileExclusions(CleanerEntry entry)
     {

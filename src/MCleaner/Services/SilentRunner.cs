@@ -53,7 +53,9 @@ public static class SilentRunner
             if (result.FilesToDelete.Count == 0 && result.RegistryToDelete.Count == 0)
                 continue;
 
-            var (count, bytes) = await cleaner.CleanAsync(result);
+            int count; long bytes;
+            try { (count, bytes) = await cleaner.CleanAsync(result); }
+            catch (Exception) { log.AppendLine("Rule skipped: backup or cleanup failed."); continue; }
             totalItems += count;
             totalBytes += bytes;
 
@@ -74,6 +76,7 @@ public static class SilentRunner
         log.AppendLine($"Total: {totalItems} items · {ScanResult.FormatBytes(totalBytes)}");
         log.AppendLine();
 
+        CleaningHistoryService.Append(new CleaningHistoryRecord { Categories = "Scheduled", FilesRemoved = totalItems, BytesReclaimed = totalBytes, ItemsCleaned = selected.Count });
         await WriteLogAsync(log.ToString());
         await PostCleanService.RunTasksAsync(TimeSpan.FromSeconds(10));   // capped, nobody's watching
 

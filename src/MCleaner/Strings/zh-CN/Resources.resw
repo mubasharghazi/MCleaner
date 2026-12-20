@@ -21,12 +21,6 @@
   <data name="NavCustom.Content"><value>自定义</value></data>
   <data name="SearchBox.PlaceholderText"><value>搜索</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>喜欢 MCleaner 吗？</value></data>
-  <data name="DonationBanner.Subtitle"><value>如果这款应用为你节省了时间，不妨支持开发者。</value></data>
-  <data name="Donation_OtherAmount"><value>其他金额…</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal 捐赠</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi 打赏</value></data>
-  <data name="BtnDonateLater.Content"><value>稍后再说</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -124,8 +118,8 @@
   ============================================================ -->
   <data name="SettingsTitle.Text"><value>设置</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>MCleaner 是开源的。</value></data>
-  <data name="DonationBar.Message"><value>这款软件耗费了大量开发精力，如果它对你有所帮助，若愿意表达支持，捐赠将是对开发者莫大的鼓励。♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>外观设置</value></data>
   <data name="LblTheme.Text"><value>应用主题</value></data>
   <data name="LblThemeDesc.Text"><value>自定义 MCleaner 在设备上的显示样式。</value></data>
@@ -181,7 +175,7 @@
   <data name="BtnImport.Content"><value>导入</value></data>
   <data name="LblPortableActive.Text"><value>📦 已启用便携模式 — 配置文件存放于程序同目录</value></data>
   <data name="SectionAbout.Text"><value>关于</value></data>
-  <data name="LblCopyright.Text"><value>Made by MachXel Technologies</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>提交问题反馈</value></data>
@@ -317,6 +311,6 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>设置及其他</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>App menu</value></data>
   <data name="AppMenuSettings.Text"><value>设置</value></data>
-  <data name="AppMenuDonate.Text"><value>支持本项目</value></data>
+
   <data name="AppMenuUpdates.Text"><value>检查更新</value></data>
 </root>

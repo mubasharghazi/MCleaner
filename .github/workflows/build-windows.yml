@@ -4,14 +4,18 @@ on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-and-verify-windows-x64:
     runs-on: windows-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -24,6 +28,9 @@ jobs:
 
       - name: Verify MCleaner.Core builds cleanly
         run: dotnet build src/MCleaner.Core/MCleaner.Core.csproj -c Release
+
+      - name: Check file-backed rules, dry run, exclusions and backup failure
+        run: dotnet run --project tests/EngineChecks -c Release
 
       - name: Restore MCleaner (win-x64)
         run: dotnet restore src/MCleaner/MCleaner.csproj -r win-x64 -p:Platform=x64
@@ -54,6 +61,7 @@ jobs:
           if (-not (Test-Path "publish\MCleaner-win-x64\Winapp2.ini")) { throw "Missing Winapp2.ini in publish output" }
 
       - name: Sign MCleaner.exe (optional, requires signing secrets)
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           CERT_B64: ${{ secrets.WINDOWS_SIGN_CERT_BASE64 }}
           CERT_PWD: ${{ secrets.WINDOWS_SIGN_CERT_PASSWORD }}
@@ -67,7 +75,9 @@ jobs:
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_B64))
           $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
           & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:CERT_PWD /tr http://timestamp.digicert.com /td SHA256 "publish\MCleaner-win-x64\MCleaner.exe"
+          $status = $LASTEXITCODE
           Remove-Item $pfx -Force
+          if ($status -ne 0) { throw "Signing failed" }
 
       - name: Smoke-launch MCleaner.exe on Windows runner
         shell: pwsh
@@ -91,6 +101,7 @@ jobs:
             exit 1
           }
 
+          if ($proc.MainWindowHandle -eq 0 -or $proc.MainWindowTitle -ne 'MCleaner' -or !$proc.Responding) { throw 'No responsive MCleaner window' }
           if (Test-Path $crashLog) {
             Write-Host "ERROR: crash.log was generated during startup!"
             Get-Content $crashLog
@@ -110,6 +121,7 @@ jobs:
       - name: Package clean source archive (MCleaner-Source.zip)
         shell: pwsh
         run: |
+          if (git ls-files | Where-Object { $_ -match '(^|/)(bin|obj|dist|publish|build|out|\.git)/' }) { throw 'Tracked build output' }
           git archive --format=zip --output=dist/MCleaner-Source.zip HEAD
           Write-Host "Created dist/MCleaner-Source.zip (clean tracked source without bin/obj/.git/build output)"
 
@@ -129,6 +141,7 @@ jobs:
           Get-ChildItem dist
 
       - name: Sign MCleaner-Setup.exe (optional, requires signing secrets)
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           CERT_B64: ${{ secrets.WINDOWS_SIGN_CERT_BASE64 }}
           CERT_PWD: ${{ secrets.WINDOWS_SIGN_CERT_PASSWORD }}
@@ -142,7 +155,9 @@ jobs:
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_B64))
           $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
           & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:CERT_PWD /tr http://timestamp.digicert.com /td SHA256 "dist\MCleaner-Setup.exe"
+          $status = $LASTEXITCODE
           Remove-Item $pfx -Force
+          if ($status -ne 0) { throw "Signing failed" }
 
       - name: Upload portable ZIP artifact
         uses: actions/upload-artifact@v4

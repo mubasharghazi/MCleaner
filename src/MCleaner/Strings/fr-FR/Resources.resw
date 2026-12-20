@@ -21,11 +21,6 @@
   <data name="NavCustom.Content"><value>Personnalisé</value></data>
   <data name="SearchBox.PlaceholderText"><value>Chercher</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>Vous appréciez MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Si cette appli vous fait gagner du temps,pensez à supporter son développement.</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Peut-être plus tard</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -106,8 +101,8 @@
   ============================================================ -->
   <data name="SettingsTitle.Text"><value>Paramètres</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>MCleaner devient open source.</value></data>
-  <data name="DonationBar.Message"><value>J'ai fait beaucoup de travail sur ce programme - si cela vous aide et que vous désirez me remercier, une donation m'aiderait beaucoup. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Apparence</value></data>
   <data name="LblTheme.Text"><value>Theme</value></data>
   <data name="LblThemeDesc.Text"><value>Choisissez le look de MCleaner sur votre appareil.</value></data>
@@ -151,7 +146,7 @@
   <data name="BtnImport.Content"><value>Importer</value></data>
   <data name="LblPortableActive.Text"><value>📦 Mode portable actif — paramètres enregistrés à côté du fichier .exe</value></data>
   <data name="SectionAbout.Text"><value>A propos</value></data>
-  <data name="LblCopyright.Text"><value>© 2026 Belim app creation</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>Signaler un problème</value></data>
@@ -248,6 +243,6 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Paramètres et plus</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>App menu</value></data>
   <data name="AppMenuSettings.Text"><value>Paramètres</value></data>
-  <data name="AppMenuDonate.Text"><value>Supporter le projet</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Vérifier les mises à jour</value></data>
 </root>

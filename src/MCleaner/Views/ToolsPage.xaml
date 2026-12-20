@@ -138,7 +138,7 @@
                                         <Button Style="{StaticResource SubtleButtonStyle}" Tag="{x:Bind FullPath}" Click="ExcludePath_Click" Width="30" Height="28" Padding="0" ToolTipService.ToolTip="Add to whitelist">
                                             <FontIcon Glyph="&#xEA18;" FontSize="12" />
                                         </Button>
-                                        <Button Style="{StaticResource SubtleButtonStyle}" Tag="{x:Bind FullPath}" Click="DeleteLargeFile_Click" Width="30" Height="28" Padding="0" ToolTipService.ToolTip="Delete file">
+                                        <Button Style="{StaticResource SubtleButtonStyle}" Tag="{x:Bind}" Click="DeleteLargeFile_Click" Width="30" Height="28" Padding="0" ToolTipService.ToolTip="Delete file">
                                             <FontIcon Glyph="&#xE74D;" FontSize="12" Foreground="{ThemeResource DangerTextBrush}" />
                                         </Button>
                                     </StackPanel>
@@ -193,7 +193,7 @@
                                         <Button Style="{StaticResource SubtleButtonStyle}" Tag="{x:Bind FullPath}" Click="OpenPath_Click" Width="30" Height="28" Padding="0" ToolTipService.ToolTip="Open location">
                                             <FontIcon Glyph="&#xE838;" FontSize="12" />
                                         </Button>
-                                        <Button Style="{StaticResource SubtleButtonStyle}" Tag="{x:Bind FullPath}" Click="DeleteDuplicate_Click" Width="30" Height="28" Padding="0" ToolTipService.ToolTip="Delete copy">
+                                        <Button Style="{StaticResource SubtleButtonStyle}" Tag="{x:Bind}" IsEnabled="{x:Bind CanRemove}" Click="DeleteDuplicate_Click" Width="30" Height="28" Padding="0" ToolTipService.ToolTip="Delete copy">
                                             <FontIcon Glyph="&#xE74D;" FontSize="12" Foreground="{ThemeResource DangerTextBrush}" />
                                         </Button>
                                     </StackPanel>

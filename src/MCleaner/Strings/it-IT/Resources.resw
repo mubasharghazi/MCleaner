@@ -12,7 +12,7 @@
        e.g.: Translation: Jane Doe · jane.example.com
   ============================================================ -->
   <data name="LblTranslatorCredit"><value>Traduzione: garf02 - updated by Giacomo Margarito</value></data>
-  
+
   <!-- ============================================================
        MAIN WINDOW
   ============================================================ -->
@@ -21,11 +21,6 @@
   <data name="NavCustom.Content"><value>Personalizzato</value></data>
   <data name="SearchBox.PlaceholderText"><value>Cerca</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>Ti piace MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Se questa app ti fa risparmiare tempo, considera di sostenerne lo sviluppo.</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Forse più tardi</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -110,8 +105,8 @@
   ============================================================ -->
   <data name="SettingsTitle.Text"><value>Impostazioni</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>MCleaner diventa open source.</value></data>
-  <data name="DonationBar.Message"><value>Ci ho messo tanto impegno: se ti è utile e ti va di ringraziare, una donazione sarebbe davvero molto apprezzata.. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Aspetto</value></data>
   <data name="LblTheme.Text"><value>Tema dell'App</value></data>
   <data name="LblThemeDesc.Text"><value>Scegli l'aspetto di MCleaner sul tuo dispositivo..</value></data>
@@ -155,7 +150,7 @@
   <data name="BtnImport.Content"><value>Importa</value></data>
   <data name="LblPortableActive.Text"><value>📦 Modalità portatile attiva: le impostazioni vengono memorizzate accanto al file .exe.</value></data>
   <data name="SectionAbout.Text"><value>Informazioni</value></data>
-  <data name="LblCopyright.Text"><value>Made by MachXel Technologies</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>Segnala un problema</value></data>
@@ -252,6 +247,6 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Impostazioni e altro</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>App menu</value></data>
   <data name="AppMenuSettings.Text"><value>Impostazioni</value></data>
-  <data name="AppMenuDonate.Text"><value>Sostieni il progetto</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Controlla gli aggiornamenti</value></data>
 </root>

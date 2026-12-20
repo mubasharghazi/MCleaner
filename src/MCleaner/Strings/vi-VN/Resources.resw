@@ -25,12 +25,6 @@
   <data name="BtnNewTab.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Tab mới</value></data>
   <data name="BtnDetailClose.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Đóng</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>Bạn thích MCleaner chứ?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Nếu ứng dụng này giúp bạn tiết kiệm thời gian, hãy cân nhắc ủng hộ quá trình phát triển.</value></data>
-  <data name="Donation_OtherAmount"><value>Số tiền khác…</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Để sau</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -253,8 +247,8 @@
   <!-- Settings Page — database download progress -->
   <data name="LblDownloading.Text"><value>Đang tải xuống…</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>Ủng hộ MCleaner</value></data>
-  <data name="DonationBar.Message"><value>Chọn số tiền và đơn vị tiền tệ cho PayPal, hoặc ủng hộ dự án qua Ko-fi.</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Giao diện</value></data>
   <data name="LblTheme.Text"><value>Chủ đề ứng dụng</value></data>
   <data name="LblThemeDesc.Text"><value>Chọn giao diện hiển thị của MCleaner trên thiết bị của bạn.</value></data>
@@ -328,7 +322,7 @@ Mỗi dòng một quy tắc: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Soft
   <data name="BtnImport.Content"><value>Nhập</value></data>
   <data name="LblPortableActive.Text"><value>📦 Đang dùng chế độ di động — cài đặt được lưu cạnh tệp exe</value></data>
   <data name="SectionAbout.Text"><value>Giới thiệu</value></data>
-  <data name="LblCopyright.Text"><value>© 2026 Một ứng dụng của Belim</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>Trang web</value></data>
   <data name="BtnReportIssue.Content"><value>Báo lỗi</value></data>
@@ -467,7 +461,7 @@ Mỗi dòng một quy tắc: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Soft
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Cài đặt và tùy chọn khác</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>Menu ứng dụng</value></data>
   <data name="AppMenuSettings.Text"><value>Cài đặt</value></data>
-  <data name="AppMenuDonate.Text"><value>Ủng hộ dự án</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Kiểm tra cập nhật</value></data>
   <data name="ShareSelection.Text"><value>Chia sẻ lựa chọn</value></data>
   <data name="SC_Title"><value>SelectionPreset</value></data>

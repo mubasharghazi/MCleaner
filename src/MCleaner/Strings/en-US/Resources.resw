@@ -25,12 +25,6 @@
   <data name="BtnNewTab.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>New tab</value></data>
   <data name="BtnDetailClose.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Close</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>Enjoying MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>If this app saves you time, consider supporting its development.</value></data>
-  <data name="Donation_OtherAmount"><value>Other amount…</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Maybe later</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -252,8 +246,8 @@
   <!-- Settings Page — database download progress -->
   <data name="LblDownloading.Text"><value>Downloading…</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>Support MCleaner</value></data>
-  <data name="DonationBar.Message"><value>Free, no ads, no Pro version. If MCleaner saved you a few GB, a tip keeps it going. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Appearance</value></data>
   <data name="LblTheme.Text"><value>App theme</value></data>
   <data name="LblThemeDesc.Text"><value>Choose how MCleaner looks on your device.</value></data>
@@ -327,7 +321,7 @@ One rule per line: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Software\App</
   <data name="BtnImport.Content"><value>Import</value></data>
   <data name="LblPortableActive.Text"><value>📦 Portable mode active — settings stored next to exe</value></data>
   <data name="SectionAbout.Text"><value>About</value></data>
-  <data name="LblCopyright.Text"><value>Made by MachXel Technologies</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>Website</value></data>
   <data name="BtnReportIssue.Content"><value>Report an issue</value></data>
@@ -466,7 +460,7 @@ One rule per line: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Software\App</
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Settings and more</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>App menu</value></data>
   <data name="AppMenuSettings.Text"><value>Settings</value></data>
-  <data name="AppMenuDonate.Text"><value>Support the project</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Check for updates</value></data>
   <data name="ShareSelection.Text"><value>Share selection</value></data>
   <data name="SC_Title"><value>SelectionPreset</value></data>

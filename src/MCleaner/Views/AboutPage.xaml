@@ -147,7 +147,7 @@
                         </Expander.Header>
                         <StackPanel Spacing="6" Margin="0,4,0,4">
                             <TextBlock FontSize="12" TextWrapping="Wrap"
-                                       Text="• Winapp2.ini — Community-maintained Windows &amp; application cleaning signatures (CC0 1.0 / Public Domain)." />
+                                       Text="• Winapp2.ini — Community-maintained Windows &amp; application cleaning signatures (Winapp2 project, CC BY-SA 4.0)." />
                             <TextBlock FontSize="12" TextWrapping="Wrap"
                                        Text="• CommunityToolkit.Mvvm — MIT License (Copyright (c) .NET Foundation and Contributors)." />
                             <TextBlock FontSize="12" TextWrapping="Wrap"

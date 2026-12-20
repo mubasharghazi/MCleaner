@@ -1,6 +1,6 @@
 # Winapp2.ini Format
 
-Quick reference for everything FluentCleaner reads from a winapp2.ini file.
+Quick reference for everything MCleaner reads from a winapp2.ini file.
 
 ---
 

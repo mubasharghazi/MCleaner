@@ -1,4 +1,4 @@
-# Writing a Winapp2 entry for FluentCleaner
+# Writing a Winapp2 entry for MCleaner
 
 Copy the template below, swap out the values, drop it into your `Winapp2.ini` and you're done.
 The commented-out lines are optional — remove what you don't need.
@@ -7,7 +7,7 @@ The commented-out lines are optional — remove what you don't need.
 
 ```ini
 ; Entry name — shown in the UI. The trailing " *" marks it as a community entry,
-; FluentCleaner strips it from the display automatically.
+; MCleaner strips it from the display automatically.
 [My App Name *]
 
 ; ── Category ────────────────────────────────────────────────────────────────

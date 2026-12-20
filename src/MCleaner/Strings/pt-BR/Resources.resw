@@ -2,16 +2,16 @@
 <root>
   <!-- 
     Microsoft ResX Schema 
-    
+
     Version 2.0
-    
+
     The primary goals of this format is to allow a simple XML format 
     that is mostly human readable. The generation and parsing of the 
     various data types are done through the TypeConverter classes 
     associated with the data types.
-    
+
     Example:
-    
+
     ... ado.net/XML headers & schema ...
     <resheader name="resmimetype">text/microsoft-resx</resheader>
     <resheader name="version">2.0</resheader>
@@ -26,29 +26,29 @@
         <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
         <comment>This is a comment</comment>
     </data>
-                
+
     There are any number of "resheader" rows that contain simple 
     name/value pairs.
-    
+
     Each data row contains a name, and value. The row also contains a 
     type or mimetype. Type corresponds to a .NET class that support 
     text/value conversion through the TypeConverter architecture. 
     Classes that don't support this are serialized and stored with the 
     mimetype set.
-    
+
     The mimetype is used for serialized objects, and tells the 
     ResXResourceReader how to depersist the object. This is currently not 
     extensible. For a given mimetype the value must be set accordingly:
-    
+
     Note - application/x-microsoft.net.object.binary.base64 is the format 
     that the ResXResourceWriter will generate, however the reader can 
     read any of the formats listed below.
-    
+
     mimetype: application/x-microsoft.net.object.binary.base64
     value   : The object must be serialized with 
             : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
             : and then encoded with base64 encoding.
-    
+
     mimetype: application/x-microsoft.net.object.soap.base64
     value   : The object must be serialized with 
             : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
@@ -121,12 +121,7 @@
   <data name="SearchBox.PlaceholderText"><value>Pesquisar</value></data>
   <data name="BtnNewTab.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Nova aba</value></data>
   <data name="BtnDetailClose.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Fechar</value></data>
-  <data name="DonationBanner.Title"><value>Gostando do MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Se este aplicativo está lhe ajudando, apoie o seu desenvolvimento.</value></data>
-  <data name="Donation_OtherAmount"><value>Outro valor…</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Depois</value></data>
+
   <data name="CleanerHint.Text"><value>O Winapp2.ini é carregado automaticamente na inicialização.</value></data>
   <data name="NavApps.Content"><value>Aplicativos</value></data>
   <data name="AppsHint.Text"><value>Perguntando ao Windows o que está instalado.</value></data>
@@ -301,8 +296,8 @@
   <data name="Prog_Registry"><value>Registro: {0}</value></data>
   <data name="SettingsTitle.Text"><value>Configurações</value></data>
   <data name="LblDownloading.Text"><value>Baixando</value></data>
-  <data name="DonationBar.Title"><value>O MCleaner está se tornando código aberto.</value></data>
-  <data name="DonationBar.Message"><value>Trabalho muito nisso - se isso ajuda você e tem vontade de agradecer, uma doação ajudaria bastante. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Aparência</value></data>
   <data name="LblTheme.Text"><value>Tema</value></data>
   <data name="LblThemeDesc.Text"><value>Escolha a aparência do MCleaner no seu dispositivo.</value></data>
@@ -375,7 +370,7 @@
   <data name="BtnImport.Content"><value>Importar</value></data>
   <data name="LblPortableActive.Text"><value>📦 Modo portátil ativo — configurações armazenadas ao lado do executável</value></data>
   <data name="SectionAbout.Text"><value>Sobre</value></data>
-  <data name="LblCopyright.Text"><value>© 2026 Um aplicativo criado por Belim</value></data>
+
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>Informar um problema</value></data>
   <data name="BtnFAQ.Content"><value>Perguntas frequentes</value></data>
@@ -492,7 +487,7 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Configurações e mais</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>Menu do aplicativo</value></data>
   <data name="AppMenuSettings.Text"><value>Configurações</value></data>
-  <data name="AppMenuDonate.Text"><value>Apoie o projeto</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Verificar atualizações</value></data>
   <data name="ShareSelection.Text"><value>Compartilhar seleção</value></data>
   <data name="SC_Title"><value>SelectionPreset</value></data>

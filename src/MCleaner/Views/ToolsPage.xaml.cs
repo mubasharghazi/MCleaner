@@ -73,20 +73,26 @@ public sealed partial class ToolsPage : Page
 
         ToolStatusText.Text = $"Scanning {folder} for files >= {minMb} MB…";
         var results = await Task.Run(() => DiskToolsService.FindLargeFiles([folder], minMb * 1024 * 1024, 100));
+        results.RemoveAll(x => FileSafety.Protected(x.FullPath));
         LargeFilesList.ItemsSource = results;
         ToolStatusText.Text = $"Found {results.Count} large file(s) ({ScanResult.FormatBytes(results.Sum(r => r.SizeBytes))})";
     }
 
-    private void DeleteLargeFile_Click(object sender, RoutedEventArgs e)
+    private async void DeleteLargeFile_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button { Tag: string path } || !File.Exists(path)) return;
+        if (sender is not Button { Tag: LargeFileEntry item }) return;
+
+        var dialog = new ContentDialog { XamlRoot = XamlRoot, RequestedTheme = ActualTheme,
+            Title = "Move to Recycle Bin?", Content = item.FullPath + " • " + item.SizeText,
+            PrimaryButtonText = "Continue", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         try
         {
-            File.Delete(path);
-            ToolStatusText.Text = $"Deleted {Path.GetFileName(path)}";
+            FileSafety.Recycle(item.FullPath, item.SizeBytes, item.LastModified);
+            CleaningHistoryService.Append(new CleaningHistoryRecord { ItemsCleaned = 1, FilesRemoved = 1, Categories = "LargeFile • Recycle Bin" });
             ScanLargeFiles_Click(sender, e);
         }
-        catch (Exception ex) { ToolStatusText.Text = $"Delete failed: {ex.Message}"; }
+        catch (Exception) { ToolStatusText.Text = "Not removed. Check exclusions and scan again."; }
     }
 
     // --- Duplicate File Finder ------------------------------------------------
@@ -96,21 +102,27 @@ public sealed partial class ToolsPage : Page
         var folder = DupPathBox.Text.Trim();
         ToolStatusText.Text = $"Scanning {folder} for SHA-256 duplicates…";
         var results = await Task.Run(() => DiskToolsService.FindDuplicates(folder));
+        results.RemoveAll(x => FileSafety.Protected(x.FullPath) || FileSafety.Protected(x.KeepPath));
         DuplicatesList.ItemsSource = results;
         var wasted = results.Where(r => !r.IsPrimaryCopy).Sum(r => r.SizeBytes);
         ToolStatusText.Text = $"Found {results.Count} file(s) in duplicate groups ({ScanResult.FormatBytes(wasted)} reclaimable)";
     }
 
-    private void DeleteDuplicate_Click(object sender, RoutedEventArgs e)
+    private async void DeleteDuplicate_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button { Tag: string path } || !File.Exists(path)) return;
+        if (sender is not Button { Tag: DuplicateFileEntry item }) return;
+        if (item.IsPrimaryCopy) return;
+        var dialog = new ContentDialog { XamlRoot = XamlRoot, RequestedTheme = ActualTheme,
+            Title = "Move to Recycle Bin?", Content = item.FullPath + " • " + item.SizeText,
+            PrimaryButtonText = "Continue", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         try
         {
-            File.Delete(path);
-            ToolStatusText.Text = $"Deleted duplicate {Path.GetFileName(path)}";
+            FileSafety.Recycle(item.FullPath, item.SizeBytes, item.Modified, item.KeepPath);
+            CleaningHistoryService.Append(new CleaningHistoryRecord { ItemsCleaned = 1, FilesRemoved = 1, Categories = "Duplicate • Recycle Bin" });
             ScanDuplicates_Click(sender, e);
         }
-        catch (Exception ex) { ToolStatusText.Text = $"Delete failed: {ex.Message}"; }
+        catch (Exception) { ToolStatusText.Text = "Not removed. Check exclusions and scan again."; }
     }
 
     // --- Disk Space Analyzer --------------------------------------------------

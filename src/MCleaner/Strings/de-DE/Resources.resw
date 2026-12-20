@@ -20,12 +20,6 @@
   <data name="NavCustom.Content"><value>Eigene</value></data>
   <data name="SearchBox.PlaceholderText"><value>Suchen</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>Gefällt dir MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Wenn dir diese App Zeit spart, unterstütze gerne die Weiterentwicklung.</value></data>
-  <data name="Donation_OtherAmount"><value>Anderer Betrag…</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Vielleicht später</value></data>
 
   <!-- ============================================================
        CLEANER PAGE
@@ -239,8 +233,8 @@
   <!-- Settings Page — Fortschritt beim Datenbank-Download -->
   <data name="LblDownloading.Text"><value>Wird heruntergeladen…</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>MCleaner unterstützen</value></data>
-  <data name="DonationBar.Message"><value>Kostenlos, ohne Werbung, ohne Pro-Version. Wenn dir MCleaner ein paar GB gespart hat, hält ein kleines Trinkgeld es am Laufen. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Erscheinungsbild</value></data>
   <data name="LblTheme.Text"><value>App-Design</value></data>
   <data name="LblThemeDesc.Text"><value>Wähle, wie MCleaner auf deinem Gerät aussieht.</value></data>
@@ -314,7 +308,7 @@ Eine Regel pro Zeile: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Software\Ap
   <data name="BtnImport.Content"><value>Importieren</value></data>
   <data name="LblPortableActive.Text"><value>📦 Portabler Modus aktiv — Einstellungen neben der Exe gespeichert</value></data>
   <data name="SectionAbout.Text"><value>Über</value></data>
-  <data name="LblCopyright.Text"><value>Made by MachXel Technologies</value></data>
+
   <!-- (LblTranslatorCredit ist ganz oben in dieser Datei definiert) -->
   <data name="BtnGitHub.Content"><value>Website</value></data>
   <data name="BtnReportIssue.Content"><value>Problem melden</value></data>
@@ -453,7 +447,7 @@ Eine Regel pro Zeile: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Software\Ap
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Einstellungen und mehr</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>App-Menü</value></data>
   <data name="AppMenuSettings.Text"><value>Einstellungen</value></data>
-  <data name="AppMenuDonate.Text"><value>Projekt unterstützen</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Auf Updates prüfen</value></data>
   <data name="ShareSelection.Text"><value>Auswahl teilen</value></data>
   <data name="SC_Title"><value>SelectionPreset</value></data>

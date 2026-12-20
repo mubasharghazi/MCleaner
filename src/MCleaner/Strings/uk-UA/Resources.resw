@@ -24,12 +24,6 @@
   <!-- Main Window — tab strip and address bar (x:Uid) -->
   <data name="BtnNewTab.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Нова вкладка</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>Подобається MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Якщо ця програма заощаджує ваш час, підтримайте її розробку.</value></data>
-  <data name="Donation_OtherAmount"><value>Інша сума…</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Можливо, пізніше</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -248,8 +242,8 @@
   <!-- Settings Page — database download progress -->
   <data name="LblDownloading.Text"><value>Завантаження…</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>Підтримайте MCleaner</value></data>
-  <data name="DonationBar.Message"><value>Безкоштовно, без реклами, без Pro-версії. Якщо MCleaner звільнив вам кілька ГБ, невеликий внесок допоможе йому жити далі. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Зовнішній вигляд</value></data>
   <data name="LblTheme.Text"><value>Тема програми</value></data>
   <data name="LblThemeDesc.Text"><value>Виберіть, як виглядатиме MCleaner на вашому пристрої.</value></data>
@@ -310,7 +304,7 @@
   <data name="BtnImport.Content"><value>Імпортувати</value></data>
   <data name="LblPortableActive.Text"><value>📦 Портативний режим активний — налаштування зберігаються поруч із виконуваним файлом</value></data>
   <data name="SectionAbout.Text"><value>Про програму</value></data>
-  <data name="LblCopyright.Text"><value>© 2026 Програму створив Belim</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>Повідомити про проблему</value></data>
@@ -450,7 +444,7 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Налаштування та інше</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>Меню програми</value></data>
   <data name="AppMenuSettings.Text"><value>Налаштування</value></data>
-  <data name="AppMenuDonate.Text"><value>Підтримати проєкт</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Перевірити наявність оновлень</value></data>
   <data name="ShareSelection.Text"><value>Поділитися вибраними правилами</value></data>
   <data name="SC_Title"><value>SelectionPreset</value></data>

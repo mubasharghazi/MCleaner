@@ -20,23 +20,17 @@
   <data name="NavTerminal.Content"><value>Terminal</value></data>
   <data name="NavCustom.Content"><value>Personalizado</value></data>
   <data name="SearchBox.PlaceholderText"><value>Buscar</value></data>
-    
+
   <!-- Main Window — tab strip and address bar (x:Uid) -->
   <data name="BtnNewTab.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Nueva pestaña</value></data>
   <data name="BtnDetailClose.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip"><value>Cerrar</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>¿Resulta útil MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Apoyar su desarrollo contribuye a que la aplicación siga mejorando.</value></data>
-  <data name="Donation_OtherAmount"><value>Otra cantidad…</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Quizá más tarde</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
   ============================================================ -->
   <data name="CleanerHint.Text"><value>Winapp2.ini se carga automáticamente al iniciar el sistema.</value></data>
-  
+
   <!-- ============================================================
        APPS PAGE — uninstaller, classified by Rules\AppRules.ini
   ============================================================ -->
@@ -76,7 +70,7 @@
   <data name="Progress_Apps"><value>Comprobando qué hay instalado en Windows...</value></data>
   <data name="Progress_AppChecking"><value>Leyendo {0} ({1}/{2})…</value></data>
   <data name="Progress_AppsFound"><value>{0} aplicaciones listadas.</value></data>
-  
+
    <!-- ============================================================
        TWEAKS PAGE — registry catalogue read from Rules\*.ini
   ============================================================ -->
@@ -130,12 +124,12 @@
   <data name="Progress_Applying"><value>Aplicando {0}…</value></data>
   <data name="Progress_Resetting"><value>Restableciendo {0}…</value></data>
   <data name="Progress_Completed"><value>{0} de {1} realizado.</value></data>
-    
+
   <!-- Cleaner Page — result and detail column headers -->
   <data name="ColName.Text"><value>Nombre</value></data>
   <data name="ColSize.Text"><value>Tamaño</value></data>
   <data name="BtnRestartElevated.Text"><value>Reiniciar como administrador</value></data>
-  
+
  <!-- Cleaner Page — category labels. Only the generic ones CategoryResolver
        defines are listed; brand names (Firefox, Spotify, …) and section names that
        come from Winapp2 itself keep whatever the database calls them. -->
@@ -148,7 +142,7 @@
   <data name="St_UpdatedTo"><value>MCleaner actualizado a {0}.</value></data>
   <data name="BtnWhatsNew.Content"><value>Novedades</value></data>
   <data name="Cat_OtherApplications"><value>Otras aplicaciones</value></data> 
-  
+
   <data name="MenuSelectAll.Text"><value>Seleccionar todo</value></data>
   <data name="MenuSelectNone.Text"><value>No seleccionar nada</value></data>
   <data name="MenuSelectDefaults.Text"><value>Seleccionar predeterminados</value></data>
@@ -175,7 +169,7 @@ Requiere clave API propia de uno de los proveedores. No se envía nada sin la ac
   <data name="St_MenuRefresh"><value>Actualizar</value></data>
 
   <!-- Cleaner Page — detail view labels -->
-  
+
   <!-- Cleaner Page — result line suffixes (used in code) -->
   <data name="SuffixFiles"><value>archivos</value></data>
   <data name="SuffixRegistry"><value>registro</value></data>
@@ -214,10 +208,10 @@ Requiere clave API propia de uno de los proveedores. No se envía nada sin la ac
        STATUS MESSAGES — CleanerPageViewModel (format strings)
   ============================================================ -->
   <data name="St_Loading"><value>Cargando Winapp2.ini...</value></data>
-  
+
   <!-- Cleaner Page — status bar (built in code from these parts) -->
   <data name="St_StatusSelected"><value>{0} seleccionados</value></data>
-     
+
   <data name="St_ParsingDatabases"><value>Analizando bases de datos...</value></data>
   <data name="St_AnalysisReady"><value>Análisis listo: {0} aplicaciones encontradas en {1} entradas.</value></data>
   <data name="St_NothingSelected"><value>No hay nada seleccionado.</value></data>
@@ -249,12 +243,12 @@ Requiere clave API propia de uno de los proveedores. No se envía nada sin la ac
        SETTINGS PAGE — static XAML strings (x:Uid)
   ============================================================ -->
   <data name="SettingsTitle.Text"><value>Configuración</value></data>
-  
+
   <!-- Settings Page — database download progress -->
   <data name="LblDownloading.Text"><value>Descargando…</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>Apoyar a MCleaner</value></data>
-  <data name="DonationBar.Message"><value>Gratis, sin anuncios, sin versión Pro. Si MCleaner te ha liberado unos cuantos GB, una propina lo mantiene vivo. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Apariencia</value></data>
   <data name="LblTheme.Text"><value>Modo de color</value></data>
   <data name="LblThemeDesc.Text"><value>Aspecto general de color de la interfaz de MCleaner.</value></data>
@@ -329,7 +323,7 @@ Una ruta por línea: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Software\App
   <data name="BtnImport.Content"><value>Importar</value></data>
   <data name="LblPortableActive.Text"><value>📦 Funcionando en modo portable. Archivo de configuración guardado junto al ejecutable.</value></data>
   <data name="SectionAbout.Text"><value>Acerca de</value></data>
-  <data name="LblCopyright.Text"><value>© 2026 Aplicación creada por Belim</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>Página web</value></data>
   <data name="BtnReportIssue.Content"><value>Informar de un problema</value></data>
@@ -437,7 +431,7 @@ Una ruta por línea: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Software\App
   <data name="CLI_NothingFound"><value>  No se ha encontrado nada.</value></data>
   <data name="CLI_ListEntries"><value>  → {0} entradas.</value></data>
   <data name="CLI_ListCategories"><value>  → {0} categorías.</value></data>
-  
+
   <!-- Settings navigator / Cookie Manager -->
   <data name="SettingsNavGeneral.Content"><value>General</value></data>
   <data name="SettingsNavCookies.Content"><value>Cookies</value></data>
@@ -468,7 +462,7 @@ Una ruta por línea: PATH|C:\Temp · FILE|C:\Logs|*.log · REG|HKCU\Software\App
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Configuración y más</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>Menú de la aplicación</value></data>
   <data name="AppMenuSettings.Text"><value>Configuración</value></data>
-  <data name="AppMenuDonate.Text"><value>Apoyar el proyecto</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Buscar actualizaciones</value></data>
   <data name="ShareSelection.Text"><value>Compartir selección</value></data>
   <data name="SC_Title"><value>SelectionPreset</value></data>

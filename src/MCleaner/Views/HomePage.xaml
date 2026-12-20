@@ -24,7 +24,7 @@
 
                 <!-- Status notification banner -->
                 <InfoBar IsOpen="{x:Bind ViewModel.HasBanner, Mode=TwoWay}"
-                         Severity="Success"
+                         Severity="Informational"
                          Message="{x:Bind ViewModel.LastActionBanner, Mode=OneWay}" />
 
                 <!-- HERO CARD: PC HEALTH SCORE RING + ONE BIG SCAN BUTTON -->
@@ -60,7 +60,7 @@
                                            FontSize="30"
                                            FontWeight="Bold"
                                            HorizontalAlignment="Center" />
-                                <TextBlock Text="HEALTH"
+                                <TextBlock Text="HEALTH" ToolTipService.ToolTip="Clutter estimate from rule count and size, not a security assessment."
                                            FontSize="10"
                                            FontWeight="SemiBold"
                                            CharacterSpacing="90"
@@ -113,7 +113,7 @@
                             <Button Command="{x:Bind ViewModel.ScanCommand}"
                                     Visibility="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                     Background="{ThemeResource BrandAccentBrush}"
-                                    Foreground="#FFFFFF"
+                                    Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                     BorderThickness="0"
                                     CornerRadius="12"
                                     MinWidth="168"
@@ -133,7 +133,7 @@
                                     Padding="24,0">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xE711;" FontSize="14" />
-                                    <TextBlock Text="Cancel Scan" FontSize="14" FontWeight="SemiBold" />
+                                    <TextBlock Text="Cancel" FontSize="14" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>

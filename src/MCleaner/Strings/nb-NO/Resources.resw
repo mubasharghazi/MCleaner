@@ -21,11 +21,6 @@
   <data name="NavCustom.Content"><value>Egendefinert</value></data>
   <data name="SearchBox.PlaceholderText"><value>Søk</value></data>
   <!-- Main Window — donation TeachingTip -->
-  <data name="DonationBanner.Title"><value>Liker du MCleaner?</value></data>
-  <data name="DonationBanner.Subtitle"><value>Hvis denne appen sparer deg for tid, kan du vurdere å støtte utviklingen.</value></data>
-  <data name="BtnDonatePayPal.Content"><value>PayPal</value></data>
-  <data name="BtnDonateKoFi.Content"><value>Ko-fi</value></data>
-  <data name="BtnDonateLater.Content"><value>Kanskje senere</value></data>
 
   <!-- ============================================================
        CLEANER PAGE — static XAML strings (x:Uid)
@@ -111,8 +106,8 @@
   ============================================================ -->
   <data name="SettingsTitle.Text"><value>Innstillinger</value></data>
   <!-- Settings Page — donation InfoBar -->
-  <data name="DonationBar.Title"><value>MCleaner blir open source.</value></data>
-  <data name="DonationBar.Message"><value>Mye arbeid er lagt ned i dette — hvis det hjelper deg og du har lyst til å si takk, ville en donasjon bety mye. ♥</value></data>
+
+
   <data name="SectionAppearance.Text"><value>Utseende</value></data>
   <data name="LblTheme.Text"><value>Apptema</value></data>
   <data name="LblThemeDesc.Text"><value>Velg hvordan MCleaner ser ut på enheten din.</value></data>
@@ -156,7 +151,7 @@
   <data name="BtnImport.Content"><value>Importer</value></data>
   <data name="LblPortableActive.Text"><value>📦 Bærbar modus aktiv — innstillinger lagret ved siden av exe-filen</value></data>
   <data name="SectionAbout.Text"><value>Om</value></data>
-  <data name="LblCopyright.Text"><value>Made by MachXel Technologies</value></data>
+
   <!-- (LblTranslatorCredit is defined at the top of this file) -->
   <data name="BtnGitHub.Content"><value>GitHub</value></data>
   <data name="BtnReportIssue.Content"><value>Rapporter et problem</value></data>
@@ -253,6 +248,6 @@
   <data name="BtnAppMenu.ToolTipService.ToolTip"><value>Innstillinger med mer</value></data>
   <data name="BtnAppMenu.AutomationProperties.Name"><value>App menu</value></data>
   <data name="AppMenuSettings.Text"><value>Innstillinger</value></data>
-  <data name="AppMenuDonate.Text"><value>Støtt prosjektet</value></data>
+
   <data name="AppMenuUpdates.Text"><value>Se etter oppdateringer</value></data>
 </root>

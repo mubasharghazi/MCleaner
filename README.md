@@ -1,36 +1,17 @@
-# MCleaner — Classic Pro Windows Cleaner
+# MCleaner
 
-**Made by MachXel Technologies**
+Made by MachXel Technologies · Windows x64 · WinUI 3
 
-MCleaner is a fast, transparent Windows system cleaner built on **WinUI 3 (.NET 10)** with a refined classic CCleaner-style interface and **4,100+ open `Winapp2.ini` & `Winsys.ini` cleaning rules**.
+Use **Home → Scan PC** for a read-only preview. Review each rule and its warnings before confirming cleanup. The score estimates clutter, not security or hardware health. Large files are optional and use the Windows Recycle Bin. Rule cleanup can permanently delete files. Registry cleanup requires an export under `%LocalAppData%\MCleaner\Backups`; these files may contain sensitive information. Keep them private.
 
-## Highlights
+**Rules** controls the scan and scheduled selection. Configure exclusions and optional schedules in Settings. Tools includes startup management, file finders, disk usage and cleaning reports.
 
-- **Refined Classic CCleaner Layout**: Left vertical navigation rail, live top hardware/OS bar (Windows version, CPU, RAM, Administrator badge), inline quick search (`Ctrl+F`), docked **Analyze / Run Cleaner** command bar, and global footer.
-- **Full Transparency**: Preview every detected file, folder, and registry entry in the File Inspector before deleting anything, or right-click to add permanent exclusions.
-- **Built-in Utilities**: Cleaner, Tweaks, Apps Uninstaller, Browser Cookie Keeper, Custom Rules, Rule Lab, Terminal, Settings, and dedicated About & Open-Source Licenses page.
-- **Self-Contained Windows Package**: Bundles both the .NET 10 runtime and Windows App SDK runtime so `MCleaner.exe` runs out of the box on Windows 10 (1809+) and Windows 11 (64-bit).
-
-## Download & Install
-
-1. Open the **Actions** tab and select the latest successful **Build & Verify MCleaner for Windows** workflow run.
-2. Download either:
-   - **MCleaner-Setup-x64** (`MCleaner-Setup-1.0.0-x64.exe` — Windows installer)
-   - **MCleaner-win-x64-portable** (`MCleaner-win-x64.zip` — extract and run `MCleaner.exe`)
-
-### Note on Windows Defender SmartScreen
-
-Because builds from GitHub Actions are not yet signed with a paid Authenticode code-signing certificate, Windows Defender SmartScreen may display *"Windows protected your PC / Unknown publisher"* on first launch. Click **More info → Run anyway** to run your own build. For public distribution without SmartScreen prompts, sign the release binary and installer with an EV / Azure Trusted Signing / SignPath.io certificate.
-
-## Repository Structure
-
-- `src/MCleaner/` — WinUI 3 desktop application (`MCleaner.csproj`)
-- `src/MCleaner.Core/` — Core cleaning, rule-parsing, and Windows system cleaning engine (`MCleaner.Core.csproj`)
-- `installer/MCleaner.iss` — Inno Setup Windows installer script
-- `THIRD-PARTY-NOTICES.md` — Open-source attributions and verbatim MIT license text
+Build on Windows with .NET 10: `dotnet publish src/MCleaner/MCleaner.csproj -c Release -r win-x64 -p:Platform=x64 -p:PublishAot=false -o publish/MCleaner-win-x64`. Compile `installer/MCleaner.iss` with Inno Setup. The tag workflow produces MCleaner-Setup.exe, MCleaner-win-x64.zip and MCleaner-Source.zip. Unsigned downloads can trigger SmartScreen. Product metadata does not authenticate a publisher. Do not ignore operating system security warnings.
 
 ## License & Open-Source Attribution
 
 MCleaner is released under the **MIT License** (see `LICENSE` and `THIRD-PARTY-NOTICES.md`).
 
 The underlying cleaning engine (`src/MCleaner.Core`) is derived from the MIT-licensed **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** project (`Copyright (c) 2026 A Belim app creation`) and uses community **[Winapp2.ini](https://github.com/MoscaDotTo/Winapp2)** cleaning rules. MachXel Technologies does not claim sole authorship of the cleaning engine.
+
+Winapp2.ini remains under CC BY-SA 4.0. See THIRD-PARTY-NOTICES.md.

@@ -1,6 +1,6 @@
 # Winapp2.ini 格式
 
-FluentCleaner 读取 winapp2.ini 文件完整速查手册
+MCleaner 读取 winapp2.ini 文件完整速查手册
 
 ---
 
