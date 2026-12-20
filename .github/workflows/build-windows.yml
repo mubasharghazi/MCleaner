@@ -1,4 +1,4 @@
-name: Build MCleaner for Windows
+name: Build & Verify MCleaner for Windows
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  build-windows-x64:
+  build-and-verify-windows-x64:
     runs-on: windows-latest
 
     steps:
@@ -22,12 +22,15 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Restore dependencies
-        run: dotnet restore FluentCleaner/FluentCleaner.csproj -r win-x64 -p:Platform=x64
+      - name: Verify MCleaner.Core builds cleanly
+        run: dotnet build src/MCleaner.Core/MCleaner.Core.csproj -c Release
 
-      - name: Publish MCleaner (win-x64)
+      - name: Restore MCleaner (win-x64)
+        run: dotnet restore src/MCleaner/MCleaner.csproj -r win-x64 -p:Platform=x64
+
+      - name: Publish MCleaner (win-x64, self-contained with Windows App SDK)
         run: >
-          dotnet publish FluentCleaner/FluentCleaner.csproj
+          dotnet publish src/MCleaner/MCleaner.csproj
           -c Release
           -r win-x64
           -p:Platform=x64
@@ -35,20 +38,92 @@ jobs:
           --self-contained true
           -o publish/MCleaner-win-x64
 
+      - name: Verify PE metadata & bundled license notices
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "publish\MCleaner-win-x64\MCleaner.exe"
+          $vi = (Get-Item $exe).VersionInfo
+          Write-Host "ProductName:     $($vi.ProductName)"
+          Write-Host "CompanyName:     $($vi.CompanyName)"
+          Write-Host "FileDescription: $($vi.FileDescription)"
+          Write-Host "FileVersion:     $($vi.FileVersion)"
+          if ($vi.ProductName -ne "MCleaner") { throw "Unexpected ProductName: $($vi.ProductName)" }
+          if ($vi.CompanyName -ne "MachXel Technologies") { throw "Unexpected CompanyName: $($vi.CompanyName)" }
+          if (-not (Test-Path "publish\MCleaner-win-x64\LICENSE")) { throw "Missing LICENSE in publish output" }
+          if (-not (Test-Path "publish\MCleaner-win-x64\THIRD-PARTY-NOTICES.md")) { throw "Missing THIRD-PARTY-NOTICES.md in publish output" }
+          if (-not (Test-Path "publish\MCleaner-win-x64\Winapp2.ini")) { throw "Missing Winapp2.ini in publish output" }
+
+      - name: Smoke-launch MCleaner.exe on Windows runner
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "publish\MCleaner-win-x64\MCleaner.exe").Path
+          $crashLog = Join-Path $env:APPDATA "MCleaner\crash.log"
+          if (Test-Path $crashLog) { Remove-Item $crashLog -Force }
+
+          Write-Host "Launching $exe ..."
+          $proc = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          Start-Sleep -Seconds 8
+
+          $proc.Refresh()
+          if ($proc.HasExited) {
+            $code = $proc.ExitCode
+            Write-Host "ERROR: MCleaner.exe exited prematurely with code $code"
+            if (Test-Path $crashLog) {
+              Write-Host "=== crash.log ==="
+              Get-Content $crashLog
+            }
+            exit 1
+          }
+
+          if (Test-Path $crashLog) {
+            Write-Host "ERROR: crash.log was generated during startup!"
+            Get-Content $crashLog
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            exit 1
+          }
+
+          Write-Host "SUCCESS: MCleaner.exe is running cleanly! PID=$($proc.Id), WorkingSet=$([math]::Round($proc.WorkingSet64 / 1MB, 1)) MB, MainWindowTitle='$($proc.MainWindowTitle)'"
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+
       - name: Package portable ZIP
         shell: pwsh
         run: |
-          Compress-Archive -Path publish/MCleaner-win-x64/* -DestinationPath MCleaner-win-x64.zip -Force
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path publish/MCleaner-win-x64/* -DestinationPath dist/MCleaner-win-x64.zip -Force
 
-      - name: Upload Windows build artifact
+      - name: Build Windows Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            $candidate = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            if (Test-Path $candidate) { $iscc = $candidate }
+            else {
+              choco install innosetup -y --no-progress
+              $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+            }
+          }
+          & $iscc installer/MCleaner.iss
+          Get-ChildItem dist
+
+      - name: Upload portable ZIP artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MCleaner-win-x64
-          path: MCleaner-win-x64.zip
+          name: MCleaner-win-x64-portable
+          path: dist/MCleaner-win-x64.zip
+          retention-days: 90
+
+      - name: Upload Windows Installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MCleaner-Setup-x64
+          path: dist/MCleaner-Setup-*.exe
           retention-days: 90
 
       - name: Publish GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: MCleaner-win-x64.zip
+          files: |
+            dist/MCleaner-win-x64.zip
+            dist/MCleaner-Setup-*.exe
