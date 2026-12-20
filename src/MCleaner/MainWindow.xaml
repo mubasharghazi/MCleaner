@@ -9,11 +9,11 @@
           Background="{ThemeResource ShellPanelBrush}"
           ActualThemeChanged="RootGrid_ActualThemeChanged">
         <Grid.RowDefinitions>
-            <RowDefinition Height="48" />
+            <RowDefinition Height="56" />
             <RowDefinition Height="1" />
             <RowDefinition Height="*" />
             <RowDefinition Height="1" />
-            <RowDefinition Height="28" />
+            <RowDefinition Height="30" />
         </Grid.RowDefinitions>
 
         <Grid.KeyboardAccelerators>
@@ -21,14 +21,14 @@
             <KeyboardAccelerator Modifiers="Control" Key="F" Invoked="SearchShortcut_Invoked" />
         </Grid.KeyboardAccelerators>
 
-        <!-- TOP COMMAND HEADER (Classic CCleaner brand + live PC specs + quick search) -->
+        <!-- MODERN TOP NAVIGATION HEADER (No CCleaner left rail!) -->
         <Grid Grid.Row="0" Background="{ThemeResource ShellHeaderBrush}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />   <!-- Brand -->
+                <ColumnDefinition Width="Auto" />   <!-- Top Pill Navigation -->
+                <ColumnDefinition Width="*" />      <!-- Drag strip -->
+                <ColumnDefinition Width="Auto" />   <!-- Theme toggle + Search + Menu -->
+                <ColumnDefinition Width="Auto" />   <!-- Native caption inset -->
             </Grid.ColumnDefinitions>
 
             <!-- Brand lockup -->
@@ -36,224 +36,227 @@
                         Orientation="Horizontal"
                         Spacing="10"
                         VerticalAlignment="Center"
-                        Margin="14,0,16,0">
+                        Margin="16,0,20,0">
                 <Image Source="ms-appx:///Assets/BrandLogo.png"
-                       Width="24" Height="24"
+                       Width="26" Height="26"
                        VerticalAlignment="Center" />
                 <TextBlock Text="MCleaner"
-                           FontSize="15"
+                           FontSize="16"
                            FontWeight="Bold"
                            VerticalAlignment="Center" />
-                <Border Background="{ThemeResource BrandBadgeSoftBrush}"
-                        CornerRadius="4"
-                        Padding="6,2"
-                        VerticalAlignment="Center">
-                    <TextBlock Text="PRO"
-                               FontSize="10"
-                               FontWeight="SemiBold"
-                               CharacterSpacing="60"
-                               Foreground="{ThemeResource BrandAccentBrush}" />
-                </Border>
                 <Border x:Name="AdminBadge"
                         Visibility="Collapsed"
                         Background="{ThemeResource CleanSuccessSoftBrush}"
-                        CornerRadius="4"
-                        Padding="6,2"
+                        CornerRadius="10"
+                        Padding="8,2"
                         VerticalAlignment="Center"
                         ToolTipService.ToolTip="Running with Administrator privileges">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <FontIcon Glyph="&#xEA18;" FontSize="10" Foreground="{ThemeResource CleanPrimaryBrush}" />
-                        <TextBlock Text="ADMIN"
-                                   FontSize="10"
-                                   FontWeight="SemiBold"
-                                   Foreground="{ThemeResource CleanPrimaryBrush}" />
-                    </StackPanel>
+                    <TextBlock Text="ADMIN"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource CleanPrimaryBrush}" />
                 </Border>
             </StackPanel>
 
-            <!-- Draggable center area with live PC hardware strip -->
-            <Grid x:Name="TitleDragRegion"
-                  Grid.Column="1"
-                  Background="Transparent"
-                  VerticalAlignment="Stretch"
-                  Margin="4,0,12,0">
-                <TextBlock x:Name="SystemSpecText"
-                           FontSize="11.5"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis"
-                           IsHitTestVisible="False" />
-            </Grid>
+            <!-- Horizontal Modern Pill Nav -->
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="4"
+                        VerticalAlignment="Center">
+                <Button x:Name="NavHome" Click="NavHome_Click" Height="34" Padding="14,0" CornerRadius="17" BorderThickness="0" Background="Transparent">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE80F;" FontSize="13" />
+                        <TextBlock Text="Home" FontSize="13" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
 
-            <!-- Inline Quick Search -->
-            <AutoSuggestBox x:Name="SearchBox"
-                            x:Uid="SearchBox"
-                            Grid.Column="2"
-                            Width="220"
-                            Height="30"
-                            VerticalAlignment="Center"
-                            Margin="0,0,8,0"
-                            QueryIcon="Find"
-                            TextChanged="SearchBox_TextChanged" />
+                <Button x:Name="NavTools" Click="NavTools_Click" Height="34" Padding="14,0" CornerRadius="17" BorderThickness="0" Background="Transparent">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xEC7A;" FontSize="13" />
+                        <TextBlock Text="Tools" FontSize="13" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
 
-            <!-- Page & App Actions Menu -->
-            <Button x:Name="AppMenuButton"
-                    x:Uid="BtnAppMenu"
-                    Grid.Column="3"
-                    Width="34"
-                    Height="30"
-                    Padding="0"
-                    Margin="0,0,8,0"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource SubtleButtonStyle}">
-                <FontIcon Glyph="&#xE712;" FontSize="14" />
-                <Button.Flyout>
-                    <MenuFlyout x:Name="AppMenu"
-                                Placement="BottomEdgeAlignedRight"
-                                Opening="AppMenu_Opening">
-                        <MenuFlyoutSeparator x:Name="AppMenuSeparator" />
-                        <MenuFlyoutItem x:Uid="AppMenuSettings" Click="Settings_Click">
-                            <MenuFlyoutItem.Icon>
-                                <FontIcon Glyph="&#xE713;" />
-                            </MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                        <MenuFlyoutItem Text="About MCleaner" Click="About_Click">
-                            <MenuFlyoutItem.Icon>
-                                <FontIcon Glyph="&#xE946;" />
-                            </MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                        <MenuFlyoutItem Text="GitHub Repository" Click="Website_Click">
-                            <MenuFlyoutItem.Icon>
-                                <FontIcon Glyph="&#xE774;"
-                                          Foreground="{ThemeResource BrandAccentBrush}" />
-                            </MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                        <MenuFlyoutItem x:Uid="AppMenuUpdates" Click="CheckUpdates_Click">
-                            <MenuFlyoutItem.Icon>
-                                <FontIcon Glyph="&#xE895;" />
-                            </MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                        <MenuFlyoutSeparator />
-                        <MenuFlyoutItem x:Name="AppMenuVersion"
-                                        IsHitTestVisible="False"
-                                        IsTabStop="False"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </MenuFlyout>
-                </Button.Flyout>
-            </Button>
+                <Button x:Name="NavRules" Click="NavRules_Click" Height="34" Padding="14,0" CornerRadius="17" BorderThickness="0" Background="Transparent">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE762;" FontSize="13" />
+                        <TextBlock Text="Rules" FontSize="13" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
 
-            <!-- Space reserved for native Windows min/max/close buttons -->
+                <Button x:Name="NavMore" Height="34" Padding="12,0" CornerRadius="17" BorderThickness="0" Background="Transparent">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xEA86;" FontSize="13" />
+                        <TextBlock Text="Utilities" FontSize="13" FontWeight="SemiBold" />
+                        <FontIcon Glyph="&#xE70D;" FontSize="9" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <MenuFlyout x:Name="UtilitiesFlyout" Opening="UtilitiesFlyout_Opening" />
+                    </Button.Flyout>
+                </Button>
+
+                <Button x:Name="NavSettings" Click="Settings_Click" Height="34" Padding="14,0" CornerRadius="17" BorderThickness="0" Background="Transparent">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE713;" FontSize="13" />
+                        <TextBlock Text="Settings" FontSize="13" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="NavAbout" Click="About_Click" Height="34" Padding="14,0" CornerRadius="17" BorderThickness="0" Background="Transparent">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE946;" FontSize="13" />
+                        <TextBlock Text="About" FontSize="13" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Draggable center/right empty strip -->
+            <Border x:Name="TitleDragRegion"
+                    Grid.Column="2"
+                    MinWidth="40"
+                    Background="Transparent" />
+
+            <!-- Right Utilities: Search, Theme Switcher, Actions Menu -->
+            <StackPanel Grid.Column="3"
+                        Orientation="Horizontal"
+                        Spacing="6"
+                        VerticalAlignment="Center"
+                        Margin="0,0,8,0">
+                <AutoSuggestBox x:Name="SearchBox"
+                                x:Uid="SearchBox"
+                                Width="190"
+                                Height="32"
+                                VerticalAlignment="Center"
+                                QueryIcon="Find"
+                                TextChanged="SearchBox_TextChanged" />
+
+                <Button x:Name="ThemeToggleButton"
+                        Click="ToggleTheme_Click"
+                        Width="34" Height="32" Padding="0"
+                        CornerRadius="8"
+                        Style="{StaticResource SubtleButtonStyle}"
+                        ToolTipService.ToolTip="Switch Light / Dark theme">
+                    <FontIcon Glyph="&#xE793;" FontSize="14" />
+                </Button>
+
+                <Button x:Name="AppMenuButton"
+                        x:Uid="BtnAppMenu"
+                        Width="34" Height="32" Padding="0"
+                        CornerRadius="8"
+                        Style="{StaticResource SubtleButtonStyle}">
+                    <FontIcon Glyph="&#xE712;" FontSize="14" />
+                    <Button.Flyout>
+                        <MenuFlyout x:Name="AppMenu"
+                                    Placement="BottomEdgeAlignedRight"
+                                    Opening="AppMenu_Opening">
+                            <MenuFlyoutSeparator x:Name="AppMenuSeparator" />
+                            <MenuFlyoutItem x:Uid="AppMenuSettings" Click="Settings_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE713;" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="About MCleaner" Click="About_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE946;" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem Text="GitHub Repository" Click="Website_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE774;" Foreground="{ThemeResource BrandAccentBrush}" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutItem x:Uid="AppMenuUpdates" Click="CheckUpdates_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE895;" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Name="AppMenuVersion"
+                                            IsHitTestVisible="False"
+                                            IsTabStop="False"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+
+            <!-- Space for native Windows min/max/close buttons -->
             <Border x:Name="CaptionSpacer" Grid.Column="4" />
         </Grid>
 
-        <!-- Header hairline divider -->
         <Border Grid.Row="1" Background="{ThemeResource ShellHairlineBrush}" />
 
-        <!-- MAIN SHELL: Iconic CCleaner Left Navigation Rail + Active Workspace -->
+        <!-- FULL-WIDTH WORKSPACE HOST -->
         <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="96" />
-                <ColumnDefinition Width="1" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-            <!-- LEFT VERTICAL NAVIGATION RAIL -->
-            <Grid Grid.Column="0" Background="{ThemeResource ShellRailBrush}">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <ScrollViewer Grid.Row="0"
-                              VerticalScrollBarVisibility="Hidden"
-                              HorizontalScrollBarVisibility="Disabled"
-                              Padding="6,10,6,8">
-                    <StackPanel x:Name="NavRailItems" Spacing="4" />
-                </ScrollViewer>
-
-                <!-- Bottom-pinned Settings + About -->
-                <StackPanel Grid.Row="1" Padding="6,4,6,8" Spacing="4">
-                    <Border Height="1" Background="{ThemeResource ShellHairlineBrush}" Margin="6,2" />
-                    <StackPanel x:Name="SettingsRailHost" Spacing="4" />
-                </StackPanel>
+            <!-- Banner shown only when inspecting a Rule Lab source -->
+            <Grid x:Name="RuleLabBanner"
+                  Grid.Row="0"
+                  Visibility="Collapsed"
+                  Background="{ThemeResource ShellCardHeaderBrush}"
+                  BorderBrush="{ThemeResource ShellHairlineBrush}"
+                  BorderThickness="0,0,0,1"
+                  Padding="18,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Grid.Column="0" Glyph="&#xE9F5;" FontSize="14"
+                          Foreground="{ThemeResource BrandAccentBrush}"
+                          VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock x:Name="RuleLabBannerTitle"
+                           Grid.Column="1"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <Button Grid.Column="2"
+                        Content="Close Rule Lab"
+                        Click="CloseRuleLab_Click"
+                        Padding="10,4"
+                        FontSize="12" />
             </Grid>
 
-            <!-- Rail right divider -->
-            <Border Grid.Column="1" Background="{ThemeResource ShellHairlineBrush}" />
-
-            <!-- WORKSPACE CONTENT HOST -->
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!-- Banner shown only when viewing a dynamically opened Rule Lab inspector -->
-                <Grid x:Name="RuleLabBanner"
-                      Grid.Row="0"
-                      Visibility="Collapsed"
-                      Background="{ThemeResource ShellCardHeaderBrush}"
-                      BorderBrush="{ThemeResource ShellHairlineBrush}"
-                      BorderThickness="0,0,0,1"
-                      Padding="16,8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Grid.Column="0" Glyph="&#xE9F5;" FontSize="14"
-                              Foreground="{ThemeResource BrandAccentBrush}"
-                              VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <TextBlock x:Name="RuleLabBannerTitle"
-                               Grid.Column="1"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" />
-                    <Button Grid.Column="2"
-                            Content="Close Rule Lab"
-                            Click="CloseRuleLab_Click"
-                            Padding="10,4"
-                            FontSize="12" />
-                </Grid>
-
-                <Border x:Name="PageHost"
-                        Grid.Row="1"
-                        Background="{ThemeResource ShellPanelBrush}" />
-            </Grid>
+            <Border x:Name="PageHost"
+                    Grid.Row="1"
+                    Background="{ThemeResource ShellPanelBrush}" />
         </Grid>
 
-        <!-- Window footer hairline -->
         <Border Grid.Row="3" Background="{ThemeResource ShellHairlineBrush}" />
 
         <!-- GLOBAL WINDOW FOOTER ("Made by MachXel Technologies") -->
         <Grid Grid.Row="4"
               Background="{ThemeResource ShellHeaderBrush}"
-              Padding="14,0,14,0">
+              Padding="16,0,16,0">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock Text="MCleaner"
-                           FontSize="11"
+                           FontSize="11.5"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="·"
-                           FontSize="11"
+                           FontSize="11.5"
                            Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <TextBlock Text="Made by MachXel Technologies"
-                           FontSize="11"
+                           FontSize="11.5"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock x:Name="SystemSpecText"
+                       Grid.Column="1"
+                       FontSize="11"
+                       Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Margin="16,0"
+                       TextTrimming="CharacterEllipsis" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                 <HyperlinkButton Content="About &amp; Open-source licenses"
                                  Click="About_Click"
-                                 Padding="0"
-                                 MinWidth="0"
-                                 MinHeight="0"
+                                 Padding="0" MinWidth="0" MinHeight="0"
                                  FontSize="11"
                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <TextBlock x:Name="FooterVersionText"

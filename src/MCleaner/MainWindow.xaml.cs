@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
-using Microsoft.UI.Xaml.Shapes;
 using PageKind = MCleaner.Services.PluginCatalog.PageKind;
 
 namespace MCleaner;
@@ -13,10 +12,9 @@ namespace MCleaner;
 public sealed partial class MainWindow : Window
 {
     private readonly Dictionary<Type, Frame> _pageFrames = new();
-    private readonly Dictionary<Type, (Button Button, Rectangle Indicator)> _railButtons = new();
     private Frame? _activeFrame;
     private Frame? _ruleLabFrame;
-    private Type _activePageType = typeof(CleanerPage);
+    private Type _activePageType = typeof(HomePage);
 
     public MainWindow()
     {
@@ -27,10 +25,10 @@ public sealed partial class MainWindow : Window
         AppMenuVersion.Text = $"{AppInfo.AppName} {AppInfo.VersionString} · {AppInfo.MakerLine}";
         FooterVersionText.Text = $"v{AppInfo.VersionString}";
 
-        BuildNavigationRail();
         LoadSystemInfoAsync();
 
-        DispatcherQueue.TryEnqueue(() => SelectPage(PluginCatalog.Cleaner));
+        // Land directly on the modern Home Dashboard
+        DispatcherQueue.TryEnqueue(() => SelectPage(PluginCatalog.Home));
 
         SizeChanged += (_, _) => UpdateCaptionInset();
         UpdateCaptionInset();
@@ -49,94 +47,34 @@ public sealed partial class MainWindow : Window
         });
     }
 
-    // --- Classic CCleaner Left Navigation Rail --------------------------------
+    // --- Top Pill Navigation --------------------------------------------------
 
     public void RefreshNavigationRail()
     {
-        BuildNavigationRail();
-        UpdateRailSelection();
+        // Utilities flyout rebuilds dynamically on open; refresh pill styling here.
+        UpdateNavPills();
     }
 
-    private void BuildNavigationRail()
+    private void NavHome_Click(object sender, RoutedEventArgs e) => SelectPage(PluginCatalog.Home);
+    private void NavTools_Click(object sender, RoutedEventArgs e) => SelectPage(PluginCatalog.Tools);
+    private void NavRules_Click(object sender, RoutedEventArgs e) => SelectPage(PluginCatalog.Cleaner);
+    private void Settings_Click(object sender, RoutedEventArgs e) => SelectPage(PluginCatalog.Settings);
+    private void About_Click(object sender, RoutedEventArgs e) => SelectPage(PluginCatalog.About);
+
+    private void UtilitiesFlyout_Opening(object sender, object e)
     {
-        NavRailItems.Children.Clear();
-        SettingsRailHost.Children.Clear();
-        _railButtons.Clear();
-
-        foreach (var kind in PluginCatalog.Visible)
+        UtilitiesFlyout.Items.Clear();
+        foreach (var kind in PluginCatalog.Visible.Where(k => k.PageType != typeof(CleanerPage)))
         {
-            var (btn, indicator) = CreateRailButton(kind.Glyph, PluginCatalog.Label(kind), () => SelectPage(kind));
-            _railButtons[kind.PageType] = (btn, indicator);
-            NavRailItems.Children.Add(btn);
-        }
-
-        var (settingsBtn, settingsInd) = CreateRailButton(
-            PluginCatalog.Settings.Glyph,
-            PluginCatalog.Label(PluginCatalog.Settings),
-            () => SelectPage(PluginCatalog.Settings));
-        _railButtons[PluginCatalog.Settings.PageType] = (settingsBtn, settingsInd);
-        SettingsRailHost.Children.Add(settingsBtn);
-
-        var (aboutBtn, aboutInd) = CreateRailButton(
-            PluginCatalog.About.Glyph,
-            "About",
-            () => SelectPage(PluginCatalog.About));
-        _railButtons[PluginCatalog.About.PageType] = (aboutBtn, aboutInd);
-        SettingsRailHost.Children.Add(aboutBtn);
-    }
-
-    private (Button Button, Rectangle Indicator) CreateRailButton(string glyph, string label, Action onClick)
-    {
-        var indicator = new Rectangle
-        {
-            Width = 3,
-            Height = 26,
-            RadiusX = 1.5,
-            RadiusY = 1.5,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Center,
-            Visibility = Visibility.Collapsed
-        };
-
-        var contentStack = new StackPanel
-        {
-            Spacing = 4,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            Children =
+            var item = new MenuFlyoutItem
             {
-                new FontIcon { Glyph = glyph, FontSize = 19, HorizontalAlignment = HorizontalAlignment.Center },
-                new TextBlock
-                {
-                    Text = label,
-                    FontSize = 11,
-                    FontWeight = Microsoft.UI.Text.FontWeights.Medium,
-                    TextAlignment = TextAlignment.Center,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    MaxWidth = 76
-                }
-            }
-        };
-
-        var root = new Grid();
-        root.Children.Add(indicator);
-        root.Children.Add(contentStack);
-
-        var button = new Button
-        {
-            Content = root,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            Height = 56,
-            Padding = new Thickness(2, 5, 2, 5),
-            CornerRadius = new CornerRadius(8),
-            BorderThickness = new Thickness(0),
-            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent)
-        };
-        ToolTipService.SetToolTip(button, label);
-        button.Click += (_, _) => onClick();
-
-        return (button, indicator);
+                Text = PluginCatalog.Label(kind),
+                Icon = new FontIcon { Glyph = kind.Glyph }
+            };
+            var captured = kind;
+            item.Click += (_, _) => SelectPage(captured);
+            UtilitiesFlyout.Items.Add(item);
+        }
     }
 
     private void SelectPage(PageKind kind)
@@ -146,7 +84,7 @@ public sealed partial class MainWindow : Window
         if (!_pageFrames.TryGetValue(kind.PageType, out var frame))
         {
             frame = new Frame { Tag = kind };
-            frame.Navigate(kind.PageType, null, new SuppressNavigationTransitionInfo());
+            frame.Navigate(kind.PageType, null, new EntranceNavigationTransitionInfo());
             _pageFrames[kind.PageType] = frame;
         }
 
@@ -155,25 +93,40 @@ public sealed partial class MainWindow : Window
         RuleLabBanner.Visibility = Visibility.Collapsed;
         PageHost.Child = frame;
 
-        UpdateRailSelection();
+        UpdateNavPills();
         SyncSearchState();
     }
 
-    private void RootGrid_ActualThemeChanged(FrameworkElement sender, object args) => UpdateRailSelection();
+    private void RootGrid_ActualThemeChanged(FrameworkElement sender, object args) => UpdateNavPills();
 
-    private void UpdateRailSelection()
+    private void UpdateNavPills()
     {
-        var activeBg = ResolveThemeBrush("ShellRailActiveBrush");
-        var accentBrush = ResolveThemeBrush("BrandAccentBrush");
+        var activeBg = ResolveThemeBrush("NavPillActiveBrush");
+        var activeFg = ResolveThemeBrush("NavPillActiveTextBrush");
         var transparent = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
 
-        foreach (var (pageType, entry) in _railButtons)
-        {
-            bool isSelected = pageType == _activePageType && _activeFrame != _ruleLabFrame;
-            if (accentBrush is not null) entry.Indicator.Fill = accentBrush;
-            entry.Indicator.Visibility = isSelected ? Visibility.Visible : Visibility.Collapsed;
-            entry.Button.Background = isSelected && activeBg is not null ? activeBg : transparent;
-        }
+        bool isUtility = _activePageType != typeof(HomePage)
+            && _activePageType != typeof(ToolsPage)
+            && _activePageType != typeof(CleanerPage)
+            && _activePageType != typeof(SettingsPage)
+            && _activePageType != typeof(AboutPage)
+            && _activeFrame != _ruleLabFrame;
+
+        ApplyPillStyle(NavHome,     _activePageType == typeof(HomePage)     && _activeFrame != _ruleLabFrame, activeBg, activeFg, transparent);
+        ApplyPillStyle(NavTools,    _activePageType == typeof(ToolsPage)    && _activeFrame != _ruleLabFrame, activeBg, activeFg, transparent);
+        ApplyPillStyle(NavRules,    _activePageType == typeof(CleanerPage)  && _activeFrame != _ruleLabFrame, activeBg, activeFg, transparent);
+        ApplyPillStyle(NavMore,     isUtility,                                                                activeBg, activeFg, transparent);
+        ApplyPillStyle(NavSettings, _activePageType == typeof(SettingsPage) && _activeFrame != _ruleLabFrame, activeBg, activeFg, transparent);
+        ApplyPillStyle(NavAbout,    _activePageType == typeof(AboutPage)    && _activeFrame != _ruleLabFrame, activeBg, activeFg, transparent);
+    }
+
+    private static void ApplyPillStyle(Button button, bool active, Brush? activeBg, Brush? activeFg, Brush transparent)
+    {
+        button.Background = active && activeBg is not null ? activeBg : transparent;
+        if (active && activeFg is not null)
+            button.Foreground = activeFg;
+        else
+            button.ClearValue(Control.ForegroundProperty);
     }
 
     private Brush? ResolveThemeBrush(string key)
@@ -199,6 +152,14 @@ public sealed partial class MainWindow : Window
         return null;
     }
 
+    private void ToggleTheme_Click(object sender, RoutedEventArgs e)
+    {
+        var next = RootGrid.ActualTheme == ElementTheme.Dark ? "Light" : "Dark";
+        AppSettings.Instance.Theme = next;
+        AppSettings.Instance.Save();
+        (Application.Current as App)?.ApplyTheme(next);
+    }
+
     // --- Dynamic Rule Lab Support (called by RuleLabPage.Open) ----------------
 
     public T OpenTab<T>(string header) where T : Page
@@ -206,7 +167,7 @@ public sealed partial class MainWindow : Window
         ClearCurrentPageSearch();
 
         var frame = new Frame { Tag = new PageKind(typeof(T), "\uE9F5", "", header) };
-        frame.Navigate(typeof(T), null, new SuppressNavigationTransitionInfo());
+        frame.Navigate(typeof(T), null, new EntranceNavigationTransitionInfo());
 
         _ruleLabFrame = frame;
         _activeFrame = frame;
@@ -214,7 +175,7 @@ public sealed partial class MainWindow : Window
         RuleLabBanner.Visibility = Visibility.Visible;
         PageHost.Child = frame;
 
-        UpdateRailSelection();
+        UpdateNavPills();
         SyncSearchState();
 
         return (T)frame.Content;
@@ -224,7 +185,7 @@ public sealed partial class MainWindow : Window
     {
         _ruleLabFrame = null;
         RuleLabBanner.Visibility = Visibility.Collapsed;
-        SelectPage(PluginCatalog.Cleaner);
+        SelectPage(PluginCatalog.Home);
     }
 
     // --- Active page helpers --------------------------------------------------
@@ -237,11 +198,6 @@ public sealed partial class MainWindow : Window
             searchable.OnSearch("");
         SearchBox.Text = "";
     }
-
-    private void Settings_Click(object sender, RoutedEventArgs e) => SelectPage(PluginCatalog.Settings);
-    private void About_Click(object sender, RoutedEventArgs e) => SelectPage(PluginCatalog.About);
-
-    // --- App Menu & Shortcuts -------------------------------------------------
 
     private async void Website_Click(object sender, RoutedEventArgs e) =>
         await AppLinks.OpenAsync(AppLinks.Site);
@@ -284,13 +240,10 @@ public sealed partial class MainWindow : Window
         args.Handled = true;
     }
 
-    // --- Search ---------------------------------------------------------------
-
     private void SyncSearchState()
     {
         bool searchable = ActivePage is ISearchablePage;
-        SearchBox.IsEnabled = searchable;
-        SearchBox.Opacity = searchable ? 1.0 : 0.45;
+        SearchBox.Visibility = searchable ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs e)

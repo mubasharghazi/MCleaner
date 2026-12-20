@@ -30,6 +30,12 @@ public static class PluginCatalog
         new(typeof(CustomPage),   "", "NavCustom/Content",   "Custom"),
     ];
 
+    public static readonly PageKind Home =
+        new(typeof(HomePage), "\uE80F", "", "Home", Optional: false);
+
+    public static readonly PageKind Tools =
+        new(typeof(ToolsPage), "\uEC7A", "", "Tools", Optional: false);
+
     public static readonly PageKind Settings =
         new(typeof(SettingsPage), "\uE713", "SettingsTitle/Text", "Settings", Optional: false);
 
@@ -38,8 +44,8 @@ public static class PluginCatalog
 
     public static PageKind Cleaner => All[0];
 
-    public static PageKind? Find(string key) => All.Append(Settings).Append(About).FirstOrDefault(k => k.Fallback == key);
-    public static PageKind? KindOf(Type pageType) => All.Append(Settings).Append(About).FirstOrDefault(k => k.PageType == pageType);
+    public static PageKind? Find(string key) => All.Append(Home).Append(Tools).Append(Settings).Append(About).FirstOrDefault(k => k.Fallback == key);
+    public static PageKind? KindOf(Type pageType) => All.Append(Home).Append(Tools).Append(Settings).Append(About).FirstOrDefault(k => k.PageType == pageType);
 
     // what the "+" menu shows
     public static IEnumerable<PageKind> Visible => All.Where(IsOn);

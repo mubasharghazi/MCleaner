@@ -9,64 +9,88 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- MCleaner Classic Pro semantic surfaces & brand tokens -->
+            <!-- MCleaner Modern Dashboard Design System (Light, Dark, HighContrast) -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="ShellRailBrush" Color="#F0F3F8" />
-                    <SolidColorBrush x:Key="ShellRailActiveBrush" Color="#E1ECF8" />
-                    <SolidColorBrush x:Key="ShellHeaderBrush" Color="#FAFCFF" />
-                    <SolidColorBrush x:Key="ShellPanelBrush" Color="#F5F7FA" />
+                    <SolidColorBrush x:Key="ShellHeaderBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ShellPanelBrush" Color="#F4F6FB" />
                     <SolidColorBrush x:Key="ShellContentBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="ShellCardHeaderBrush" Color="#F7F9FC" />
-                    <SolidColorBrush x:Key="ShellDetailBrush" Color="#FCFDFF" />
-                    <SolidColorBrush x:Key="ShellFooterBrush" Color="#F4F6FA" />
-                    <SolidColorBrush x:Key="ShellHairlineBrush" Color="#E1E6EE" />
-                    <SolidColorBrush x:Key="CleanPrimaryBrush" Color="#107C41" />
+                    <SolidColorBrush x:Key="ShellCardHeaderBrush" Color="#F8FAFD" />
+                    <SolidColorBrush x:Key="ShellDetailBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ShellFooterBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ShellRailBrush" Color="#EEF2F9" />
+                    <SolidColorBrush x:Key="ShellRailActiveBrush" Color="#E0EEFF" />
+                    <SolidColorBrush x:Key="ShellHairlineBrush" Color="#E2E8F0" />
+                    <SolidColorBrush x:Key="NavPillActiveBrush" Color="#E0F2FE" />
+                    <SolidColorBrush x:Key="NavPillActiveTextBrush" Color="#0369A1" />
+                    <SolidColorBrush x:Key="BrandAccentBrush" Color="#0284C7" />
+                    <SolidColorBrush x:Key="BrandAccentSoftBrush" Color="#E0F2FE" />
+                    <SolidColorBrush x:Key="BrandBadgeSoftBrush" Color="#E0F2FE" />
+                    <SolidColorBrush x:Key="CleanPrimaryBrush" Color="#059669" />
                     <SolidColorBrush x:Key="CleanPrimaryForegroundBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="CleanSuccessSoftBrush" Color="#E6F5EC" />
-                    <SolidColorBrush x:Key="BrandAccentBrush" Color="#0F5EC4" />
-                    <SolidColorBrush x:Key="BrandBadgeSoftBrush" Color="#E6F0FA" />
-                    <SolidColorBrush x:Key="TerminalBrush" Color="#F3F3F3" />
+                    <SolidColorBrush x:Key="CleanSuccessSoftBrush" Color="#D1FAE5" />
+                    <SolidColorBrush x:Key="WarnSoftBrush" Color="#FEF3C7" />
+                    <SolidColorBrush x:Key="WarnTextBrush" Color="#B45309" />
+                    <SolidColorBrush x:Key="DangerSoftBrush" Color="#FEE2E2" />
+                    <SolidColorBrush x:Key="DangerTextBrush" Color="#B91C1C" />
+                    <SolidColorBrush x:Key="HeroRingTrackBrush" Color="#E2E8F0" />
+                    <SolidColorBrush x:Key="TerminalBrush" Color="#F8FAFC" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="ShellRailBrush" Color="#191D24" />
-                    <SolidColorBrush x:Key="ShellRailActiveBrush" Color="#243040" />
-                    <SolidColorBrush x:Key="ShellHeaderBrush" Color="#1E222B" />
-                    <SolidColorBrush x:Key="ShellPanelBrush" Color="#1C2026" />
-                    <SolidColorBrush x:Key="ShellContentBrush" Color="#232830" />
-                    <SolidColorBrush x:Key="ShellCardHeaderBrush" Color="#272D37" />
-                    <SolidColorBrush x:Key="ShellDetailBrush" Color="#262C35" />
-                    <SolidColorBrush x:Key="ShellFooterBrush" Color="#1A1E25" />
-                    <SolidColorBrush x:Key="ShellHairlineBrush" Color="#323946" />
-                    <SolidColorBrush x:Key="CleanPrimaryBrush" Color="#1D9A56" />
+                    <SolidColorBrush x:Key="ShellHeaderBrush" Color="#111622" />
+                    <SolidColorBrush x:Key="ShellPanelBrush" Color="#0B0F19" />
+                    <SolidColorBrush x:Key="ShellContentBrush" Color="#151B2B" />
+                    <SolidColorBrush x:Key="ShellCardHeaderBrush" Color="#1B2336" />
+                    <SolidColorBrush x:Key="ShellDetailBrush" Color="#171E2E" />
+                    <SolidColorBrush x:Key="ShellFooterBrush" Color="#111622" />
+                    <SolidColorBrush x:Key="ShellRailBrush" Color="#111622" />
+                    <SolidColorBrush x:Key="ShellRailActiveBrush" Color="#1E293B" />
+                    <SolidColorBrush x:Key="ShellHairlineBrush" Color="#243049" />
+                    <SolidColorBrush x:Key="NavPillActiveBrush" Color="#16324F" />
+                    <SolidColorBrush x:Key="NavPillActiveTextBrush" Color="#38BDF8" />
+                    <SolidColorBrush x:Key="BrandAccentBrush" Color="#38BDF8" />
+                    <SolidColorBrush x:Key="BrandAccentSoftBrush" Color="#132A43" />
+                    <SolidColorBrush x:Key="BrandBadgeSoftBrush" Color="#132A43" />
+                    <SolidColorBrush x:Key="CleanPrimaryBrush" Color="#10B981" />
                     <SolidColorBrush x:Key="CleanPrimaryForegroundBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="CleanSuccessSoftBrush" Color="#1A3326" />
-                    <SolidColorBrush x:Key="BrandAccentBrush" Color="#4CA3FF" />
-                    <SolidColorBrush x:Key="BrandBadgeSoftBrush" Color="#1E3046" />
-                    <SolidColorBrush x:Key="TerminalBrush" Color="#0C0C0C" />
+                    <SolidColorBrush x:Key="CleanSuccessSoftBrush" Color="#0D3326" />
+                    <SolidColorBrush x:Key="WarnSoftBrush" Color="#3A2910" />
+                    <SolidColorBrush x:Key="WarnTextBrush" Color="#FBBF24" />
+                    <SolidColorBrush x:Key="DangerSoftBrush" Color="#3B161B" />
+                    <SolidColorBrush x:Key="DangerTextBrush" Color="#F87171" />
+                    <SolidColorBrush x:Key="HeroRingTrackBrush" Color="#243049" />
+                    <SolidColorBrush x:Key="TerminalBrush" Color="#0C101A" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
-                    <StaticResource x:Key="ShellRailBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
-                    <StaticResource x:Key="ShellRailActiveBrush" ResourceKey="SystemColorHighlightColorBrush" />
                     <StaticResource x:Key="ShellHeaderBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
                     <StaticResource x:Key="ShellPanelBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
                     <StaticResource x:Key="ShellContentBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
                     <StaticResource x:Key="ShellCardHeaderBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
                     <StaticResource x:Key="ShellDetailBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
                     <StaticResource x:Key="ShellFooterBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
+                    <StaticResource x:Key="ShellRailBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
+                    <StaticResource x:Key="ShellRailActiveBrush" ResourceKey="SystemColorHighlightColorBrush" />
                     <StaticResource x:Key="ShellHairlineBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+                    <StaticResource x:Key="NavPillActiveBrush" ResourceKey="SystemColorHighlightColorBrush" />
+                    <StaticResource x:Key="NavPillActiveTextBrush" ResourceKey="SystemColorHighlightTextColorBrush" />
+                    <StaticResource x:Key="BrandAccentBrush" ResourceKey="SystemColorHighlightColorBrush" />
+                    <StaticResource x:Key="BrandAccentSoftBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
+                    <StaticResource x:Key="BrandBadgeSoftBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
                     <StaticResource x:Key="CleanPrimaryBrush" ResourceKey="SystemColorHighlightColorBrush" />
                     <StaticResource x:Key="CleanPrimaryForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />
                     <StaticResource x:Key="CleanSuccessSoftBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
-                    <StaticResource x:Key="BrandAccentBrush" ResourceKey="SystemColorHighlightColorBrush" />
-                    <StaticResource x:Key="BrandBadgeSoftBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
+                    <StaticResource x:Key="WarnSoftBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
+                    <StaticResource x:Key="WarnTextBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+                    <StaticResource x:Key="DangerSoftBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
+                    <StaticResource x:Key="DangerTextBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+                    <StaticResource x:Key="HeroRingTrackBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                     <StaticResource x:Key="TerminalBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
             <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
 
-            <!-- Instant list rendering with zero entry-slide lag -->
+            <!-- Smooth, lightweight list rendering -->
             <Style TargetType="ListView">
                 <Setter Property="ItemContainerTransitions">
                     <Setter.Value>

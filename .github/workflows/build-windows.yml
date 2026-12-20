@@ -1,4 +1,4 @@
-name: Build & Verify MCleaner for Windows
+name: Build, Verify & Release MCleaner for Windows
 
 on:
   push:
@@ -53,6 +53,22 @@ jobs:
           if (-not (Test-Path "publish\MCleaner-win-x64\THIRD-PARTY-NOTICES.md")) { throw "Missing THIRD-PARTY-NOTICES.md in publish output" }
           if (-not (Test-Path "publish\MCleaner-win-x64\Winapp2.ini")) { throw "Missing Winapp2.ini in publish output" }
 
+      - name: Sign MCleaner.exe (optional, requires signing secrets)
+        env:
+          CERT_B64: ${{ secrets.WINDOWS_SIGN_CERT_BASE64 }}
+          CERT_PWD: ${{ secrets.WINDOWS_SIGN_CERT_PASSWORD }}
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:CERT_B64) -or [string]::IsNullOrWhiteSpace($env:CERT_PWD)) {
+            Write-Host "Signing secrets not set — skipping Authenticode signing for MCleaner.exe."
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "mcleaner-sign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_B64))
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:CERT_PWD /tr http://timestamp.digicert.com /td SHA256 "publish\MCleaner-win-x64\MCleaner.exe"
+          Remove-Item $pfx -Force
+
       - name: Smoke-launch MCleaner.exe on Windows runner
         shell: pwsh
         run: |
@@ -82,7 +98,7 @@ jobs:
             exit 1
           }
 
-          Write-Host "SUCCESS: MCleaner.exe is running cleanly! PID=$($proc.Id), WorkingSet=$([math]::Round($proc.WorkingSet64 / 1MB, 1)) MB, MainWindowTitle='$($proc.MainWindowTitle)'"
+          Write-Host "SUCCESS: MCleaner.exe launched cleanly! PID=$($proc.Id), WorkingSet=$([math]::Round($proc.WorkingSet64 / 1MB, 1)) MB, MainWindowTitle='$($proc.MainWindowTitle)'"
           Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
 
       - name: Package portable ZIP
@@ -91,7 +107,13 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path publish/MCleaner-win-x64/* -DestinationPath dist/MCleaner-win-x64.zip -Force
 
-      - name: Build Windows Installer (Inno Setup)
+      - name: Package clean source archive (MCleaner-Source.zip)
+        shell: pwsh
+        run: |
+          git archive --format=zip --output=dist/MCleaner-Source.zip HEAD
+          Write-Host "Created dist/MCleaner-Source.zip (clean tracked source without bin/obj/.git/build output)"
+
+      - name: Build Windows Installer (MCleaner-Setup.exe)
         shell: pwsh
         run: |
           $iscc = Get-Command iscc -ErrorAction SilentlyContinue
@@ -106,6 +128,22 @@ jobs:
           & $iscc installer/MCleaner.iss
           Get-ChildItem dist
 
+      - name: Sign MCleaner-Setup.exe (optional, requires signing secrets)
+        env:
+          CERT_B64: ${{ secrets.WINDOWS_SIGN_CERT_BASE64 }}
+          CERT_PWD: ${{ secrets.WINDOWS_SIGN_CERT_PASSWORD }}
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:CERT_B64) -or [string]::IsNullOrWhiteSpace($env:CERT_PWD)) {
+            Write-Host "Signing secrets not set — skipping Authenticode signing for MCleaner-Setup.exe."
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "mcleaner-sign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_B64))
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          & $signtool.FullName sign /fd SHA256 /f $pfx /p $env:CERT_PWD /tr http://timestamp.digicert.com /td SHA256 "dist\MCleaner-Setup.exe"
+          Remove-Item $pfx -Force
+
       - name: Upload portable ZIP artifact
         uses: actions/upload-artifact@v4
         with:
@@ -116,14 +154,36 @@ jobs:
       - name: Upload Windows Installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MCleaner-Setup-x64
-          path: dist/MCleaner-Setup-*.exe
+          name: MCleaner-Setup
+          path: dist/MCleaner-Setup.exe
+          retention-days: 90
+
+      - name: Upload Clean Source ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MCleaner-Source
+          path: dist/MCleaner-Source.zip
           retention-days: 90
 
       - name: Publish GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: MCleaner ${{ github.ref_name }} — Made by MachXel Technologies
+          body: |
+            ## MCleaner ${{ github.ref_name }}
+            **Made by MachXel Technologies**
+
+            Modern WinUI 3 Windows system cleaner with PC Health Score dashboard, grouped scan cards (Browsers, System, Apps, Registry, Large Files), dry-run preview, automatic registry backups, Startup Manager, Large & Duplicate File Finders, Disk Space Analyzer, Cleaning History reports, Scheduled Auto-Clean, and Whitelist/Exclusions.
+
+            ### Downloads
+            - **MCleaner-Setup.exe** — Windows Installer (x64, self-contained)
+            - **MCleaner-win-x64.zip** — Portable ZIP (extract & run `MCleaner.exe`)
+            - **MCleaner-Source.zip** — Clean full source code (without `bin`, `obj`, `.git`, or build output)
+
+            ### Open-Source Notice
+            Cleaning engine derived from the MIT-licensed [FluentCleaner](https://github.com/builtbybel/FluentCleaner) project (`Copyright (c) 2026 A Belim app creation`) and community `Winapp2.ini` rules. See `THIRD-PARTY-NOTICES.md`.
           files: |
+            dist/MCleaner-Setup.exe
             dist/MCleaner-win-x64.zip
-            dist/MCleaner-Setup-*.exe
+            dist/MCleaner-Source.zip

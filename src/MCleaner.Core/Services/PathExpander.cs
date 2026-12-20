@@ -1,4 +1,4 @@
-// Upstream cleaning engine derived from MCleaner (MIT License)
+// Upstream cleaning engine derived from FluentCleaner (MIT License)
 // Copyright (c) 2026 A Belim app creation
 // Modifications Copyright (c) 2026 MachXel Technologies
 
