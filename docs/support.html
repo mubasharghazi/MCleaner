@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Support FluentCleaner</title>
+<meta name="description" content="FluentCleaner is free, no ads, no Pro version. If it saved you a few GB, a tip keeps it going." />
+<link rel="icon" href="assets/ermine.svg" type="image/svg+xml" />
+<link rel="icon" href="assets/ermine-32.png" sizes="32x32" type="image/png" />
+<link rel="apple-touch-icon" href="assets/ermine-180.png" />
+<style>
+  :root{
+    --bg:#faf9fb; --card:#ffffff; --line:#e7e4ea;
+    --text:#17151a; --dim:#6b6671; --faint:var(--dim);
+    --accent:#d6007f; --ok:#0f8a4a; --okbg:#e8f6ee;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b0a0f; --card:#17161c; --line:#2a2830;
+      --text:#f2f0f4; --dim:#a39ead; --faint:var(--dim);
+      --accent:#ff2e9a; --ok:#4ad58a; --okbg:#16301f;
+    }
+  }
+  /* clicked the moon/sun? that wins over windows */
+  :root[data-theme="dark"]{
+    --bg:#0b0a0f; --card:#17161c; --line:#2a2830;
+    --text:#f2f0f4; --dim:#a39ead; --faint:var(--dim);
+    --accent:#ff2e9a; --ok:#4ad58a; --okbg:#16301f;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  a{color:var(--accent)}
+  html{scroll-behavior:smooth}
+  html,body{overflow-x:clip}
+  [hidden]{display:none !important}   /* .dl and .chip set display, hidden has to win */
+  .wrap{max-width:1080px; margin:0 auto; padding:0 16px}
+
+  /* --- update banner. only shows when the app sent you here and there's something newer --- */
+  .update{display:none; background:color-mix(in srgb, var(--accent) 9%, var(--bg)); color:var(--text);
+          border-bottom:1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); font-size:13px; text-align:center; padding:7px 16px}
+  .update.on{display:block}
+  .update a{font-weight:600; margin-left:8px; text-decoration:none}
+
+  /* --- top bar, microsoft style: one thin line, text links, stays while you scroll --- */
+  .bar{position:sticky; top:0; z-index:10; border-bottom:1px solid var(--line);
+       background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(16px) saturate(1.3); -webkit-backdrop-filter:blur(16px) saturate(1.3)}
+  .bar .wrap{display:flex; align-items:center; gap:28px; height:58px}
+  .brand{display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--text); font-weight:600; font-size:16px; flex:none}
+  .brand img{width:28px; height:28px; display:block}
+  .menu{display:flex; gap:24px; font-size:14px}
+  .menu a{color:var(--text); text-decoration:none; opacity:.82}
+  .menu a:hover{opacity:1; text-decoration:underline; text-underline-offset:4px}
+  .right{margin-left:auto; display:flex; align-items:center; gap:10px}
+  .give{display:inline-flex; align-items:center; gap:6px; padding:5px 13px; border:1px solid var(--text); border-radius:4px;
+        color:var(--text); text-decoration:none; font-size:13.5px; font-weight:600; white-space:nowrap}
+  .give:hover{background:var(--text); color:var(--bg)}
+  .give svg{width:14px; height:14px; color:var(--accent)}
+  .give:hover svg{color:inherit}
+  @media (max-width:480px){ .give span{display:none} }   /* phone: just the heart */
+  [id]{scroll-margin-top:72px}   /* anchors land below the sticky bar */
+  .chip{display:inline-flex; align-items:center; gap:7px; padding:4px 11px; border-radius:20px;
+        border:1px solid var(--line); font-size:12.5px; color:var(--dim); text-decoration:none; white-space:nowrap}
+  .chip:hover{border-color:var(--accent); color:var(--text)}
+  .chip svg{width:15px; height:15px; flex:none}
+  .chip i{display:none; flex:none; width:7px; height:7px; border-radius:50%; background:var(--faint)}
+  .chip.ok i, .chip.new i{display:block}
+  #stars:not(:empty)::before{content:"· "}
+  @media (max-width:480px){ #stars:not(:empty)::before{content:none} #chipText:has(+ #stars:not(:empty)){display:none} }   /* phone: logo + number only */
+  .chip.ok i{background:var(--ok)} .chip.new i{background:var(--accent)}
+  .chip.new{color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+  .theme{width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:transparent; flex:none;
+         color:var(--text); cursor:pointer; display:grid; place-items:center; padding:0; transition:transform .3s}
+  .theme:hover{border-color:var(--accent); color:var(--accent)}
+  .theme:active{transform:rotate(40deg)}
+  .theme svg{width:16px; height:16px}
+  .theme .sun{display:none}
+  [data-dark="1"] .theme .sun{display:block}
+  [data-dark="1"] .theme .moon{display:none}
+
+  footer{display:flex; flex-wrap:wrap; gap:8px 22px; padding:28px 0 56px; margin-top:24px; border-top:1px solid var(--line); font-size:13.5px}
+  footer a{color:var(--text); text-underline-offset:3px}
+  footer a:hover{color:var(--accent)}
+  footer .end{margin-left:auto}
+
+
+:root{--faint:var(--dim);--action:#b9006d}
+[data-dark="1"]{color-scheme:dark;--faint:var(--dim)}
+.bar .wrap{gap:22px}
+.menu{gap:19px}
+.menu a[aria-current],.give[aria-current]{color:var(--accent);opacity:1}
+.menu a[aria-current]{text-decoration:underline;text-underline-offset:5px}
+.toggle{display:none;border:0;background:none;color:inherit;padding:6px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-weight:600;line-height:1.15;letter-spacing:-.02em}
+.intro{padding:clamp(36px,6vw,72px) 0 36px}
+.intro h1{font-size:clamp(35px,5vw,52px);margin:0 0 14px}
+.intro p{font-size:18px;color:var(--dim);max-width:62ch;margin:0}
+.read{max-width:760px;margin:auto;font-size:16px;line-height:1.7;overflow-wrap:anywhere}
+.read h2{margin:36px 0 10px;font-size:24px}
+.read p{margin:0 0 14px}
+.read li{margin:8px 0}
+.short,.seedbox{border-left:3px solid var(--accent);background:var(--card);padding:20px 24px}
+.foot,.note{font-size:14px;color:var(--dim)}
+footer{margin-top:60px}
+@media(max-width:980px){
+  .toggle{display:grid;place-items:center}
+  .bar .wrap{gap:8px}
+  .menu{display:none;position:absolute;inset:100% 0 auto;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px 16px;box-shadow:0 10px 18px #0001}
+  .menu.open{display:grid;gap:0}
+  .menu a{padding:11px 0}
+}
+@media(max-width:600px){
+  .right{gap:5px}
+  .brand{gap:5px;font-size:15px}
+  .give,.chip{padding:7px;border-radius:4px}
+  .give span,.chip:not(.ok,.new) span{display:none}
+  .chip.ok,.chip.new{font-size:11px;white-space:normal;line-height:1.1}
+  .brand img{width:24px;height:24px}
+  footer .end{margin-left:0}
+}
+@media(max-width:400px){.chip:not(.ok,.new){display:none}.bar .wrap{padding:0 9px}.right{gap:2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.grid{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px; align-items:start}
+  @media (max-width:820px){ .grid{grid-template-columns:minmax(0,1fr)} }   /* minmax: plain fr let the cards outgrow a phone */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:5px; padding:22px}
+  .card h2{margin:0 0 14px; font-size:15px; font-weight:650}
+  .label{font-size:12.5px; color:var(--dim); margin:0 0 8px}
+
+  /* amount */
+  .amounts{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .amounts button, .custom{height:46px; border-radius:5px; border:1px solid var(--line); background:var(--bg);
+                           color:var(--text); font-family:inherit; font-weight:600; font-size:16px; cursor:pointer}
+  .amounts button.on{border-color:var(--accent); color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, var(--card))}
+  .row2{display:grid; grid-template-columns:minmax(0,1fr) 110px; gap:8px; margin-top:8px}
+  .custom{padding:0 12px; font-weight:500; cursor:text; width:100%; min-width:0}
+  .custom:focus, select:focus{outline:none; border-color:var(--accent)}
+  select{height:46px; border-radius:5px; border:1px solid var(--line); background:var(--bg); color:var(--text);
+         font-family:inherit; font-size:15px; padding:0 10px; cursor:pointer}
+
+  /* how */
+  .ways{display:grid; gap:8px; margin-top:18px}
+  .way{display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:5px;
+       cursor:pointer; background:var(--bg)}
+  .way input{accent-color:var(--accent); width:17px; height:17px; margin:0}
+  .way b{font-weight:600}
+  .way small{display:block; color:var(--faint); font-size:12.5px; line-height:1.3}
+  .way:has(input:checked){border-color:var(--accent)}
+
+  .go{display:block; width:100%; margin-top:20px; height:54px; border:0; border-radius:5px; cursor:pointer;
+      background:var(--action); color:#fff; font-family:inherit; font-weight:700; font-size:17px; box-shadow:none}
+  .go:hover{filter:brightness(1.07)}
+  .fine{margin:12px 0 0; font-size:12.5px; color:var(--faint); text-align:center}
+
+  /* why */
+  .why p{margin:0 0 12px; color:var(--dim)}
+  .why p b{color:var(--text)}
+  .pays{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+  .pays span{border:1px solid var(--line); border-radius:8px; padding:5px 10px; font-size:13px; font-weight:600; background:var(--bg)}
+
+  /* latest */
+  .latest{margin-top:20px}
+  .latest table{width:100%; border-collapse:collapse; font-size:15px}
+  .latest th{text-align:left; font-weight:650; padding:6px 10px; border-bottom:1px solid var(--line)}
+  .latest td{padding:7px 10px}
+  .latest tr:nth-child(even) td{background:var(--row)}
+  .amt{font-weight:650}
+  .amt.mid{color:#fff; background:var(--blue); padding:1px 6px; border-radius:5px}
+  .amt.big{color:#fff; background:var(--gold); padding:1px 6px; border-radius:5px}
+  .sample{display:inline-block; margin-left:8px; font-size:11px; font-weight:600; color:var(--accent);
+          border:1px solid currentColor; border-radius:20px; padding:0 8px; vertical-align:middle}
+  .note{margin:12px 0 0; font-size:12.5px; color:var(--faint)}
+
+
+  .why{background:none;border:0;padding:16px 0 0 24px}
+  .card h2{font-size:23px;font-weight:600}
+  .latest tr:nth-child(even) td{background:var(--bg)}
+  .amt.mid,.amt.big{color:var(--text);padding:0;background:none}
+  .way input{flex:none}
+  @media(max-width:820px){.why{padding:10px 0}.card:not(.why){padding:15px}.latest table{font-size:13px}.latest :is(td,th){padding:7px 3px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/ermine.svg" width="28" height="28" alt="" />FluentCleaner</a>
+    <nav class="menu" id="links" aria-label="Main">
+      <a href="index.html#get">Download</a>
+      <a href="index.html#whatsNew">What's new</a>
+      <a href="index.html#why">Take the tour</a>
+      <a href="index.html#faq">Help</a>
+    </nav>
+    <div class="right">
+    <a class="give" href="support.html" aria-current="page" aria-label="Support"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.9 5 6.4 5c2.1 0 3.6 1.2 4.6 2.6C12 6.2 13.5 5 15.6 5c3.5 0 5.5 3.6 4 6.9C19.5 16.4 12 21 12 21z"/></svg><span>Support</span></a>
+    <a class="chip" id="chip" href="https://github.com/builtbybel/FluentCleaner"><i></i><svg id="ghIcon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span id="chipText">Star on GitHub</span><span id="stars"></span></a>
+    <button class="theme" id="theme" type="button" aria-label="Switch light / dark">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <button class="toggle" type="button" aria-controls="links" aria-expanded="false" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+    </div>
+</div></header>
+<script>
+(function () {
+  var root = document.documentElement, sys = window.matchMedia("(prefers-color-scheme: dark)"), saved = null;
+  try { saved = localStorage.getItem("fc-theme"); } catch (e) {}
+  function apply(theme) {
+    if (theme) root.setAttribute("data-theme", theme); else root.removeAttribute("data-theme");
+    root.setAttribute("data-dark", (theme ? theme === "dark" : sys.matches) ? "1" : "0");
+  }
+  apply(saved);
+  sys.addEventListener("change", function () { if (!saved) apply(null); });
+  document.getElementById("theme").addEventListener("click", function () {
+    saved = root.getAttribute("data-dark") === "1" ? "light" : "dark";
+    try { localStorage.setItem("fc-theme", saved); } catch (e) {}
+    apply(saved);
+  });
+})();
+(function () {
+  const button = document.querySelector(".toggle");
+  const links = document.getElementById("links");
+  function menu(open) {
+    button.setAttribute("aria-expanded", String(open));
+    links.classList.toggle("open", open);
+  }
+  button.onclick = () => menu(!links.classList.contains("open"));
+  document.addEventListener("click", e => { if (!button.contains(e.target)) menu(false); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && links.classList.contains("open")) {
+      menu(false);
+      button.focus();
+    }
+  });
+})();
+</script>
+<div class="wrap">
+<main><div class="intro"><h1>Keep FluentCleaner going</h1>
+    <p>I build FluentCleaner in my spare time. If it helped you free up a few GB, you can chip in for the next release.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <p class="label">How much</p>
+      <div class="amounts" id="amounts">
+        <button type="button" data-v="5">5</button>
+        <button type="button" data-v="10" class="on">10</button>
+        <button type="button" data-v="25">25</button>
+        <button type="button" data-v="49">49</button>
+      </div>
+      <div class="row2">
+        <input class="custom" id="custom" type="number" min="1" step="1" inputmode="numeric" aria-label="Other amount" placeholder="Other amount" />
+        <select id="cur" aria-label="Currency"></select>
+      </div>
+
+      <div class="ways" role="radiogroup" aria-label="How to pay">
+        <label class="way"><input type="radio" name="way" value="paypal" checked /><span><b>PayPal</b><small>with your PayPal account</small></span></label>
+        <label class="way"><input type="radio" name="way" value="card" /><span><b>Debit or credit card</b><small>through PayPal, no account needed where PayPal allows it</small></span></label>
+        <label class="way"><input type="radio" name="way" value="kofi" /><span><b>Ko-fi</b><small>a coffee on ko-fi.com, any amount</small></span></label>
+      </div>
+
+      <button class="go" id="go" type="button">Support FluentCleaner</button>
+      <p class="fine">A tip, not a purchase. Nothing gets unlocked, FluentCleaner stays free for everyone.</p>
+    </div>
+
+    <div class="card why">
+      <h2>Why it matters</h2>
+      <p>Your support gives me time to test cleaning rules, fix bugs and maintain both editions.</p>
+      <p>Every feature stays free. You can also help by <a href="https://github.com/builtbybel/FluentCleaner/issues">reporting a bug</a> or improving a translation.</p>
+      <p class="label">Ways to pay</p>
+      <div class="pays"><span>PayPal</span><span>Visa</span><span>Mastercard</span><span>American Express</span><span>Ko-fi</span></div>
+    </div>
+  </div>
+
+  <div class="card latest" id="latest" hidden>
+    <h2>Latest support <span class="sample" id="sampleTag" hidden>sample data</span></h2>
+    <table>
+      <thead><tr><th>Date</th><th>Amount</th><th>Country</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note">Only date, amount and country are shown here. Never names or emails.</p>
+  </div>
+
+</main>
+<footer>
+    <a href="https://github.com/builtbybel/FluentCleaner">GitHub</a>
+    <a href="https://github.com/builtbybel/FluentCleaner/releases">Release notes</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="https://github.com/builtbybel/FluentCleaner/tree/main/docs/press">Press kit</a>
+    <a href="https://x.com/builtbybel">X</a>
+    <a href="seed.html">FluentSeed</a>
+    <a class="end" href="index.html#why">Take the tour</a>
+  </footer>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var PAYPAL = "belim@builtbybel.com";            // same account the app's donate menu uses
+  var KOFI = "https://ko-fi.com/builtbybel";
+  var amount = 10;
+
+  // only currencies PayPal takes for donations, with amounts that make sense in each (nobody tips 5 yen)
+  var CURRENCIES = {
+    EUR: ["€",   [5, 10, 25, 49]],         USD: ["$",   [5, 10, 25, 49]],
+    GBP: ["£",   [5, 10, 25, 49]],         CHF: ["Fr.", [5, 10, 25, 49]],
+    CAD: ["$",   [10, 20, 50, 100]],       AUD: ["$",   [10, 20, 50, 100]],
+    NZD: ["$",   [10, 20, 50, 100]],       SGD: ["$",   [10, 20, 50, 100]],
+    HKD: ["$",   [50, 100, 250, 500]],     SEK: ["kr",  [50, 100, 250, 500]],
+    NOK: ["kr",  [50, 100, 250, 500]],     DKK: ["kr",  [50, 100, 250, 500]],
+    PLN: ["zł",  [20, 50, 100, 200]],      CZK: ["Kč",  [100, 250, 500, 1000]],
+    HUF: ["Ft",  [2000, 4000, 10000, 20000]], ILS: ["₪", [20, 50, 100, 200]],
+    MXN: ["$",   [100, 200, 500, 1000]],   BRL: ["R$",  [25, 50, 100, 250]],
+    JPY: ["¥",   [500, 1000, 2500, 5000]]
+  };
+  Object.keys(CURRENCIES).forEach(function (c) {
+    var o = document.createElement("option");
+    o.value = c; o.textContent = CURRENCIES[c][0] + " " + c;
+    $("cur").appendChild(o);
+  });
+
+  // pick an amount, or type one, the other side clears
+  $("amounts").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); });
+    amount = +b.dataset.v; $("custom").value = "";
+  });
+  // the buttons follow the picked currency: €5 / ¥500 / kr 50, the second one stays picked
+  function labels() {
+    var c = CURRENCIES[$("cur").value], s = c[0];
+    [].forEach.call($("amounts").children, function (x, i) {
+      x.dataset.v = c[1][i];
+      x.textContent = (s.length > 1 ? s + " " : s) + c[1][i].toLocaleString("en-US");
+      x.classList.toggle("on", i === 1);
+    });
+    amount = c[1][1]; $("custom").value = "";
+  }
+  $("cur").addEventListener("change", labels);
+  labels();
+  $("custom").addEventListener("input", function () {
+    var v = Math.floor(+this.value);
+    if (v > 0) { amount = v; [].forEach.call($("amounts").children, function (x) { x.classList.remove("on"); }); }
+  });
+
+  // paypal's classic donation link takes amount and currency; landing_page=billing opens the card form first
+  $("go").addEventListener("click", function () {
+    var way = document.querySelector("input[name=way]:checked").value;
+    if (way === "kofi") { window.open(KOFI, "_blank", "noopener"); return; }
+    var url = "https://www.paypal.com/cgi-bin/webscr?cmd=_donations"
+      + "&business=" + encodeURIComponent(PAYPAL)
+      + "&amount=" + amount
+      + "&currency_code=" + $("cur").value
+      + "&item_name=" + encodeURIComponent("Support FluentCleaner")
+      + (way === "card" ? "&landing_page=billing" : "");
+    window.open(url, "_blank", "noopener");
+  });
+
+  // latest support: support.json next to this page, filled by hand (or a job later)
+  function day(iso) { return new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" }); }
+  function render(data) {
+    $("sampleTag").hidden = !data.sample;
+    var items = data.items.filter(it => it.amount !== 0);
+    $("latest").hidden = !items.length;
+    $("rows").replaceChildren();
+    items.slice(0, 15).forEach(function (it) {
+      var tr = document.createElement("tr");
+      var cls = it.amount >= 50 ? "amt big" : it.amount >= 25 ? "amt mid" : "amt";
+      tr.innerHTML = "<td></td><td><span></span></td><td></td>";
+      tr.children[0].textContent = day(it.date);
+      tr.children[1].firstChild.className = cls;
+      var sym = (CURRENCIES[it.currency] || [it.currency + " "])[0];
+      tr.children[1].firstChild.textContent = (sym.length > 1 ? sym + " " : sym) + it.amount.toLocaleString("en-US");
+      tr.children[2].textContent = it.country;   // just the code, windows draws no flag emoji
+      $("rows").appendChild(tr);
+    });
+  }
+  fetch("support.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(render)
+    .catch(function () {
+      $("latest").hidden = false;
+      $("rows").innerHTML = "<tr><td colspan='3'>Couldn't load the list right now.</td></tr>";
+    });
+})();
+</script>
+</body>
+</html>
+

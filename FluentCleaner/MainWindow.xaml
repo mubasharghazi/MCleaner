@@ -1,0 +1,222 @@
+<Window
+    x:Class="FluentCleaner.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="MCleaner">
+
+    <Grid KeyboardAcceleratorPlacementMode="Hidden" Background="{ThemeResource ShellPanelBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="1" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="F5" Invoked="Refresh_Invoked" />
+            <KeyboardAccelerator Modifiers="Control" Key="F" Invoked="SearchShortcut_Invoked" />
+        </Grid.KeyboardAccelerators>
+
+        <!-- TOP COMMAND HEADER (Classic CCleaner brand + live PC specs + quick search) -->
+        <Grid Grid.Row="0" Background="{ThemeResource ShellHeaderBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />   <!-- Brand -->
+                <ColumnDefinition Width="*" />      <!-- Drag region + live system specs -->
+                <ColumnDefinition Width="Auto" />   <!-- Quick search -->
+                <ColumnDefinition Width="Auto" />   <!-- Actions menu -->
+                <ColumnDefinition Width="Auto" />   <!-- Native caption inset -->
+            </Grid.ColumnDefinitions>
+
+            <!-- Brand lockup -->
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="10"
+                        VerticalAlignment="Center"
+                        Margin="14,0,16,0">
+                <Image Source="ms-appx:///Assets/BrandLogo.png"
+                       Width="24" Height="24"
+                       VerticalAlignment="Center" />
+                <TextBlock Text="MCleaner"
+                           FontSize="15"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center" />
+                <Border Background="{ThemeResource BrandBadgeSoftBrush}"
+                        CornerRadius="4"
+                        Padding="6,2"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="PRO"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               CharacterSpacing="60"
+                               Foreground="{ThemeResource BrandAccentBrush}" />
+                </Border>
+                <Border x:Name="AdminBadge"
+                        Visibility="Collapsed"
+                        Background="{ThemeResource CleanSuccessSoftBrush}"
+                        CornerRadius="4"
+                        Padding="6,2"
+                        VerticalAlignment="Center"
+                        ToolTipService.ToolTip="Running with Administrator privileges">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <FontIcon Glyph="&#xEA18;" FontSize="10" Foreground="{ThemeResource CleanPrimaryBrush}" />
+                        <TextBlock Text="ADMIN"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{ThemeResource CleanPrimaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Draggable center area with classic CCleaner live PC hardware strip -->
+            <Grid x:Name="TitleDragRegion"
+                  Grid.Column="1"
+                  Background="Transparent"
+                  VerticalAlignment="Stretch"
+                  Margin="4,0,12,0">
+                <TextBlock x:Name="SystemSpecText"
+                           FontSize="11.5"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           IsHitTestVisible="False" />
+            </Grid>
+
+            <!-- Inline Quick Search (enabled on searchable pages) -->
+            <AutoSuggestBox x:Name="SearchBox"
+                            x:Uid="SearchBox"
+                            Grid.Column="2"
+                            Width="220"
+                            Height="30"
+                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"
+                            QueryIcon="Find"
+                            TextChanged="SearchBox_TextChanged" />
+
+            <!-- Page & App Actions Menu -->
+            <Button x:Name="AppMenuButton"
+                    x:Uid="BtnAppMenu"
+                    Grid.Column="3"
+                    Width="34"
+                    Height="30"
+                    Padding="0"
+                    Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource SubtleButtonStyle}">
+                <FontIcon Glyph="&#xE712;" FontSize="14" />
+                <Button.Flyout>
+                    <MenuFlyout x:Name="AppMenu"
+                                Placement="BottomEdgeAlignedRight"
+                                Opening="AppMenu_Opening">
+                        <MenuFlyoutSeparator x:Name="AppMenuSeparator" />
+                        <MenuFlyoutItem x:Uid="AppMenuSettings" Click="Settings_Click">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="&#xE713;" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem Text="GitHub Repository" Click="Website_Click">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="&#xE774;"
+                                          Foreground="{ThemeResource BrandAccentBrush}" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutItem x:Uid="AppMenuUpdates" Click="CheckUpdates_Click">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="&#xE895;" />
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <MenuFlyoutSeparator />
+                        <MenuFlyoutItem x:Name="AppMenuVersion"
+                                        IsHitTestVisible="False"
+                                        IsTabStop="False"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+
+            <!-- Space reserved for native Windows min/max/close buttons -->
+            <Border x:Name="CaptionSpacer" Grid.Column="4" />
+        </Grid>
+
+        <!-- Header hairline divider -->
+        <Border Grid.Row="1" Background="{ThemeResource ShellHairlineBrush}" />
+
+        <!-- MAIN SHELL: Iconic CCleaner Left Navigation Rail + Active Workspace -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="96" />
+                <ColumnDefinition Width="1" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT VERTICAL NAVIGATION RAIL -->
+            <Grid Grid.Column="0" Background="{ThemeResource ShellRailBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0"
+                              VerticalScrollBarVisibility="Hidden"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Padding="6,10,6,8">
+                    <StackPanel x:Name="NavRailItems" Spacing="4" />
+                </ScrollViewer>
+
+                <!-- Bottom-pinned Rule Lab shortcut (when open) + Settings + Version -->
+                <StackPanel Grid.Row="1" Padding="6,6,6,10" Spacing="4">
+                    <StackPanel x:Name="RuleLabRailHost" Spacing="4" Visibility="Collapsed" />
+                    <Border Height="1" Background="{ThemeResource ShellHairlineBrush}" Margin="6,4" />
+                    <StackPanel x:Name="SettingsRailHost" />
+                    <TextBlock x:Name="RailVersionText"
+                               FontSize="10"
+                               HorizontalAlignment="Center"
+                               Margin="0,4,0,0"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Rail right divider -->
+            <Border Grid.Column="1" Background="{ThemeResource ShellHairlineBrush}" />
+
+            <!-- WORKSPACE CONTENT HOST -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Banner shown only when viewing a dynamically opened Rule Lab inspector -->
+                <Grid x:Name="RuleLabBanner"
+                      Grid.Row="0"
+                      Visibility="Collapsed"
+                      Background="{ThemeResource ShellCardHeaderBrush}"
+                      BorderBrush="{ThemeResource ShellHairlineBrush}"
+                      BorderThickness="0,0,0,1"
+                      Padding="16,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Grid.Column="0" Glyph="&#xE9F5;" FontSize="14"
+                              Foreground="{ThemeResource BrandAccentBrush}"
+                              VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock x:Name="RuleLabBannerTitle"
+                               Grid.Column="1"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="2"
+                            Content="Close Rule Lab"
+                            Click="CloseRuleLab_Click"
+                            Padding="10,4"
+                            FontSize="12" />
+                </Grid>
+
+                <Border x:Name="PageHost"
+                        Grid.Row="1"
+                        Background="{ThemeResource ShellPanelBrush}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

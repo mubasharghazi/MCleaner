@@ -1,0 +1,48 @@
+<Page
+    x:Class="FluentCleaner.Views.SettingsPage"
+    NavigationCacheMode="Required"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <!-- Clean settings shell: section list left, elevated card right -->
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="196" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <ListView x:Name="SettingsNav"
+                  Margin="0,4,12,0"
+                  Padding="0"
+                  SelectionChanged="SettingsNav_SelectionChanged">
+            <ListViewItem x:Uid="SettingsNavGeneral" Tag="General" />
+            <ListViewItem x:Uid="SettingsNavExclusions" Tag="Exclusions" />
+            <ListViewItem x:Uid="SettingsNavTasks" Tag="Tasks" />
+            <ListViewItem x:Uid="SettingsNavHistory" Tag="History" />
+            <ListViewItem x:Uid="SettingsNavAI" Tag="AI" />
+            <ListViewItem x:Uid="SettingsNavScheduler" Tag="Scheduler" />
+            <ListViewItem x:Uid="SettingsNavPlugins" Tag="Plugins" />
+            <ListViewItem x:Uid="SettingsNavAbout" Tag="About" />
+        </ListView>
+
+        <Border Grid.Column="1"
+                Background="{ThemeResource ShellContentBrush}"
+                BorderBrush="{ThemeResource ShellHairlineBrush}"
+                BorderThickness="1"
+                CornerRadius="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Uid="SettingsTitle"
+                           Style="{StaticResource TitleTextBlockStyle}"
+                           Margin="32,24,32,18" />
+
+                <Frame x:Name="SectionFrame" Grid.Row="1" />
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

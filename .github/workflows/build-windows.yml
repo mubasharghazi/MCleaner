@@ -1,0 +1,54 @@
+name: Build MCleaner for Windows
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-x64:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore FluentCleaner/FluentCleaner.csproj -r win-x64 -p:Platform=x64
+
+      - name: Publish MCleaner (win-x64)
+        run: >
+          dotnet publish FluentCleaner/FluentCleaner.csproj
+          -c Release
+          -r win-x64
+          -p:Platform=x64
+          -p:PublishAot=false
+          --self-contained true
+          -o publish/MCleaner-win-x64
+
+      - name: Package portable ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path publish/MCleaner-win-x64/* -DestinationPath MCleaner-win-x64.zip -Force
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MCleaner-win-x64
+          path: MCleaner-win-x64.zip
+          retention-days: 90
+
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MCleaner-win-x64.zip
