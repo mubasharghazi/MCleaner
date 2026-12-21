@@ -1,6 +1,6 @@
 # MCleaner
 
-Made by MachXel Technologies · Windows x64 · WinUI 3
+Made with Love · Windows x64 · WinUI 3
 
 Use **Home → Scan PC** for a read-only preview. Review each rule and its warnings before confirming cleanup. The score estimates clutter, not security or hardware health. Large files are optional and use the Windows Recycle Bin. Rule cleanup can permanently delete files. Registry cleanup requires an export under `%LocalAppData%\MCleaner\Backups`; these files may contain sensitive information. Keep them private.
 
@@ -12,6 +12,6 @@ Build on Windows with .NET 10: `dotnet publish src/MCleaner/MCleaner.csproj -c R
 
 MCleaner is released under the **MIT License** (see `LICENSE` and `THIRD-PARTY-NOTICES.md`).
 
-The underlying cleaning engine (`src/MCleaner.Core`) is derived from the MIT-licensed **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** project (`Copyright (c) 2026 A Belim app creation`) and uses community **[Winapp2.ini](https://github.com/MoscaDotTo/Winapp2)** cleaning rules. MachXel Technologies does not claim sole authorship of the cleaning engine.
+The underlying cleaning engine (`src/MCleaner.Core`) is derived from the MIT-licensed **[FluentCleaner](https://github.com/builtbybel/FluentCleaner)** project (`Copyright (c) 2026 A Belim app creation`) and uses community **[Winapp2.ini](https://github.com/MoscaDotTo/Winapp2)** cleaning rules. Mine does not claim sole authorship of the cleaning engine.
 
 Winapp2.ini remains under CC BY-SA 4.0. See THIRD-PARTY-NOTICES.md.
