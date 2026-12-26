@@ -2,6 +2,7 @@
     x:Class="MCleaner.Views.HomePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MCleaner.Views"
     xmlns:vm="using:MCleaner.ViewModels"
     xmlns:conv="using:MCleaner.Converters"
     NavigationCacheMode="Required"
@@ -110,6 +111,12 @@
 
                         <!-- ONE BIG PROMINENT SCAN BUTTON -->
                         <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="8">
+                            <ComboBox AutomationProperties.Name="Cleaning mode for next scan"
+                                      HorizontalAlignment="Stretch" IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                      SelectedIndex="{x:Bind ViewModel.ModeIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="Basic Cleaning" />
+                                <ComboBoxItem Content="Advanced Cleaning" />
+                            </ComboBox>
                             <Button Command="{x:Bind ViewModel.ScanCommand}"
                                     Visibility="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                     Background="{ThemeResource BrandAccentBrush}"
@@ -265,6 +272,7 @@
 
                                                         <CheckBox Grid.Column="0"
                                                                   IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                                                  AutomationProperties.Name="{x:Bind local:HomePage.SelectLabel(Title, SizeText)}"
                                                                   MinWidth="0" Padding="0"
                                                                   VerticalAlignment="Center" />
 
@@ -293,6 +301,7 @@
                                                                     Tag="{x:Bind}"
                                                                     Click="RowClean_Click"
                                                                     Height="28" Padding="8,0"
+                                                                    AutomationProperties.Name="{x:Bind local:HomePage.CleanLabel(Title)}"
                                                                     ToolTipService.ToolTip="Clean this item">
                                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                                     <FontIcon Glyph="&#xEA99;" FontSize="12" Foreground="{ThemeResource CleanPrimaryBrush}" />
@@ -303,6 +312,7 @@
                                                                     Tag="{x:Bind}"
                                                                     Click="RowExclude_Click"
                                                                     Width="30" Height="28" Padding="0"
+                                                                    AutomationProperties.Name="{x:Bind local:HomePage.ExcludeLabel(Title)}"
                                                                     ToolTipService.ToolTip="Exclude (Whitelist)">
                                                                 <FontIcon Glyph="&#xEA18;" FontSize="12" />
                                                             </Button>
@@ -311,6 +321,7 @@
                                                                     Click="RowOpenLocation_Click"
                                                                     IsEnabled="{x:Bind HasPath}"
                                                                     Width="30" Height="28" Padding="0"
+                                                                    AutomationProperties.Name="{x:Bind local:HomePage.OpenLocationLabel(Title)}"
                                                                     ToolTipService.ToolTip="Open location in Explorer">
                                                                 <FontIcon Glyph="&#xE838;" FontSize="12" />
                                                             </Button>
@@ -361,6 +372,7 @@
                         IsEnabled="{x:Bind ViewModel.CanCleanSelected, Mode=OneWay}"
                         Height="36" Padding="14,0" CornerRadius="8" />
                 <Button Click="CleanSelected_Click"
+                        AutomationProperties.Name="{x:Bind ViewModel.CleanButtonLabel, Mode=OneWay}"
                         IsEnabled="{x:Bind ViewModel.CanCleanSelected, Mode=OneWay}"
                         Background="{ThemeResource CleanPrimaryBrush}"
                         Foreground="{ThemeResource CleanPrimaryForegroundBrush}"

@@ -14,8 +14,6 @@ permissions:
 jobs:
   build-and-verify-windows-x64:
     runs-on: windows-latest
-    permissions:
-      contents: write
 
     steps:
       - name: Checkout repository
@@ -34,6 +32,13 @@ jobs:
 
       - name: Restore MCleaner (win-x64)
         run: dotnet restore src/MCleaner/MCleaner.csproj -r win-x64 -p:Platform=x64
+
+      - name: Check dependency advisories (high or critical)
+        shell: pwsh
+        run: |
+          dotnet restore src/MCleaner/MCleaner.csproj -r win-x64 -p:Platform=x64 -p:NuGetAuditMode=all '-p:WarningsAsErrors=NU1903%3BNU1904%3BNU1900' --force-evaluate
+          if ($LASTEXITCODE) { throw 'Dependency audit failed' }
+          Write-Host 'PASS: dependency audit gate'
 
       - name: Publish MCleaner (win-x64, self-contained with Windows App SDK)
         run: >
@@ -189,41 +194,109 @@ jobs:
           path: dist/MCleaner-Source.zip
           retention-days: 90
 
-      - name: Publish GitHub Release on tag
+      # The release job compares the portable ZIP against the published folder
+      - name: Upload publish folder for release verification
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: actions/upload-artifact@v4
         with:
-          fail_on_unmatched_files: true
-          make_latest: 'true'
-          name: MCleaner ${{ github.ref_name }} — Made by MachXel Technologies
-          body: |
-            ## MCleaner ${{ github.ref_name }}
-            **Made by MachXel Technologies**
+          name: MCleaner-publish-win-x64
+          path: publish/MCleaner-win-x64
+          if-no-files-found: error
+          retention-days: 1
 
-            Modern WinUI 3 Windows system cleaner with PC Health Score dashboard, grouped scan cards (Browsers, System, Apps, Registry, Large Files), dry-run preview, automatic registry backups, Startup Manager, Large & Duplicate File Finders, Disk Space Analyzer, Cleaning History reports, Scheduled Auto-Clean, and Whitelist/Exclusions.
+  release:
+    needs: build-and-verify-windows-x64
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
 
-            ### Downloads
-            - **MCleaner-Setup.exe** — Windows Installer (x64, self-contained)
-            - **MCleaner-win-x64.zip** — Portable ZIP (extract & run `MCleaner.exe`)
-            - **MCleaner-Source.zip** — Clean full source code (without `bin`, `obj`, `.git`, or build output)
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-            ### Open-Source Notice
-            Cleaning engine derived from the MIT-licensed [FluentCleaner](https://github.com/builtbybel/FluentCleaner) project (`Copyright (c) 2026 A Belim app creation`) and community `Winapp2.ini` rules (CC BY-SA 4.0). See `THIRD-PARTY-NOTICES.md`.
-          files: |
-            dist/MCleaner-Setup.exe
-            dist/MCleaner-win-x64.zip
-            dist/MCleaner-Source.zip
+      - name: Download portable ZIP artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MCleaner-win-x64-portable
+          path: dist
 
-      - name: Mark v1.0.0 as superseded
-        if: github.ref == 'refs/tags/v1.0.1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release edit v1.0.0 --prerelease --title SUPERSEDED
-          --notes "Do not use this version. It lacks dashboard and registry backup safety fixes. Download [MCleaner v1.0.1](https://github.com/mubasharghazi/MCleaner/releases/tag/v1.0.1) instead."
+      - name: Download Windows Installer artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MCleaner-Setup
+          path: dist
 
-      - name: Download published assets, compare bytes and attach SHA256SUMS.txt
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Download Clean Source ZIP artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MCleaner-Source
+          path: dist
+
+      - name: Download publish folder
+        uses: actions/download-artifact@v4
+        with:
+          name: MCleaner-publish-win-x64
+          path: publish/MCleaner-win-x64
+
+      # Never touch a release that already exists, published or draft
+      - name: Refuse to reuse an existing release
+        shell: bash
+        run: |
+          existing=$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name' | tr -d '\r')
+          if grep -Fxq -- "$TAG" <<< "$existing"; then
+            echo "::error::A release for $TAG already exists. Published releases are never modified; delete a leftover draft manually before re-running."
+            exit 1
+          fi
+
+      - name: Stage draft GitHub Release
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          ## MCleaner $TAG
+          **Made by MachXel Technologies**
+
+          Basic Cleaning previews local temporary files older than seven days. Advanced Cleaning lets you review rules and large files before confirming removal. Back up important files first: cleanup rules can permanently delete data.
+
+          Tools includes power plans, startup management, hardware details, scheduled browser history cleanup, Recycle Bin restore, Windows driver checks and WinGet upgrades. Driver installation takes place in Windows Settings. Google Drive requires separately configured rclone; deep recovery requires QPhotoRec. Neither is bundled. See the README for setup and limitations.
+
+          SHA256SUMS.txt lists the three download hashes. Checksums verify integrity, not publisher identity.
+
+          ### Downloads
+          - **MCleaner-Setup.exe** — Windows Installer (x64, self-contained)
+          - **MCleaner-win-x64.zip** — Portable ZIP (extract & run \`MCleaner.exe\`)
+          - **MCleaner-Source.zip** — Clean full source code (without \`bin\`, \`obj\`, \`.git\`, or build output)
+
+          ### Open-Source Notice
+          Cleaning engine derived from the MIT-licensed [FluentCleaner](https://github.com/builtbybel/FluentCleaner) project (\`Copyright (c) 2026 A Belim app creation\`) and community \`Winapp2.ini\` rules (CC BY-SA 4.0). See \`THIRD-PARTY-NOTICES.md\`.
+          EOF
+          gh release create "$TAG" dist/MCleaner-Setup.exe dist/MCleaner-win-x64.zip dist/MCleaner-Source.zip \
+            --draft --verify-tag \
+            --title "MCleaner $TAG — Made by MachXel Technologies" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      - name: Download draft assets, compare bytes and attach SHA256SUMS.txt
         run: python tests/release.py remote
+
+      - name: Publish verified release
+        shell: bash
+        run: gh release edit "$TAG" --draft=false --latest
+
+      - name: Verify public downloads against build outputs
+        shell: pwsh
+        run: |
+          gh release download $env:TAG -D public-check
+          if ($LASTEXITCODE) { throw 'Release download failed' }
+          foreach ($name in 'MCleaner-Setup.exe','MCleaner-win-x64.zip','MCleaner-Source.zip','SHA256SUMS.txt') {
+            $file = Get-Item "public-check/$name"
+            $hash = (Get-FileHash -LiteralPath $file.FullName).Hash
+            if ($file.Length -eq 0 -or $hash -ne (Get-FileHash "dist/$name").Hash) { throw "Public mismatch: $name" }
+            Write-Host "PUBLIC $name $($file.Length) $hash"
+          }

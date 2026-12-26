@@ -77,7 +77,8 @@ public static class CleaningHistoryService
         sb.AppendLine("|---|---:|---:|---|---|");
         foreach (var r in records)
         {
-            var backup = string.IsNullOrWhiteSpace(r.BackupPath) ? "—" : Path.GetFileName(r.BackupPath);
+            var backup = string.IsNullOrWhiteSpace(r.BackupPath) ? "—" : string.Join(", ",
+                r.BackupPath.Split("; ", StringSplitOptions.RemoveEmptyEntries).Select(path => Path.GetFileName(path)));
             sb.AppendLine($"| {r.FormattedDate} | {r.FormattedSize} | {r.FilesRemoved:N0} | {r.Categories} | {backup} |");
         }
 

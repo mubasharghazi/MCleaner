@@ -12,6 +12,19 @@ foreach ($file in $files) {
     if ((Get-FileHash -LiteralPath $installed).Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) { throw "Install mismatch: $relative" }
 }
 Write-Host "PASS: silent install exit 0; $($files.Count) installed payload files verified"
+$ui = Start-Process -FilePath "$target/MCleaner.exe" -WorkingDirectory $target -ArgumentList '/VERIFYUI' -PassThru
+try {
+    for ($i=0; $i -lt 45; $i++) {
+        Start-Sleep 1
+        $ui.Refresh()
+        if ($ui.HasExited) { throw 'Installed app exited during navigation checks' }
+        if ($ui.MainWindowTitle -eq 'MCleaner - UI checks passed' -and $ui.Responding) { break }
+    }
+    if ($i -ge 45 -or (Test-Path "$env:APPDATA/MCleaner/crash.log")) { throw 'Installed UI navigation failed' }
+    Write-Host 'PASS: installed app opened Home, switched modes, loaded six tool panels, About and returned to Home'
+} finally {
+    if (!$ui.HasExited) { $ui.Kill(); $ui.WaitForExit() }
+}
 $uninstall = Start-Process -FilePath $unins.FullName -ArgumentList $flags -PassThru -Wait
 if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }
 for ($i=0; $i -lt 15 -and (Test-Path $target); $i++) { Start-Sleep 1 }

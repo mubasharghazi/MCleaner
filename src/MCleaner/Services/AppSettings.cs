@@ -149,16 +149,19 @@ public class AppSettings
         catch { }
     }
 
+    internal static bool LoadFailed { get; private set; }
+
     private static AppSettings Load()
     {
         try
         {
+            LoadFailed = false;
             if (!File.Exists(SettingsFile)) return new();
-            var s = JsonSerializer.Deserialize(File.ReadAllText(SettingsFile), SettingsJson.Default.AppSettings) ?? new();
+            var s = JsonSerializer.Deserialize(File.ReadAllText(SettingsFile), SettingsJson.Default.AppSettings) ?? throw new JsonException();
             s.CustomWinapp2Path = NormalizePath(s.CustomWinapp2Path);
             return s;
         }
-        catch { return new(); }  // corrupted file;just start fresh
+        catch { LoadFailed = true; return new(); }
     }
 
     // Export current settings to a file (for backup or sharing)

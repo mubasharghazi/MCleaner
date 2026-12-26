@@ -54,6 +54,23 @@ public partial class App : Application
         catch { /* logging must never be the thing that crashes us */ }
     }
 
+    private async void VerifyUiAsync(MainWindow window)
+    {
+        try
+        {
+            await window.VerifyNavigationAsync();
+            window.Title = "MCleaner - UI checks passed";
+        }
+        catch (Exception ex) { LogCrash(ex); }
+    }
+
+    private async void RunHistoryOnly()
+    {
+        try { await Views.BrowserCare.RunScheduledAsync(); }
+        catch { Environment.ExitCode = 1; }
+        finally { Exit(); }
+    }
+
     //Entry point;load settings, build the window, wire everything up.
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
@@ -65,6 +82,12 @@ public partial class App : Application
         var cmdArgs = Environment.GetCommandLineArgs();
         bool isAuto     = cmdArgs.Any(a => a.Equals("/AUTO",     StringComparison.OrdinalIgnoreCase));
         bool isShutdown = cmdArgs.Any(a => a.Equals("/SHUTDOWN", StringComparison.OrdinalIgnoreCase));
+
+        if (cmdArgs.Any(a => a.Equals("/HISTORYONLY", StringComparison.OrdinalIgnoreCase)))
+        {
+            RunHistoryOnly();
+            return;
+        }
 
         if (isAuto)
         {
@@ -78,6 +101,7 @@ public partial class App : Application
         ApplyBackdrop(AppSettings.Instance.Backdrop);
         ApplyTheme(AppSettings.Instance.Theme);
         MainWindow.Activate();
+        if (cmdArgs.Contains("/VERIFYUI", StringComparer.OrdinalIgnoreCase)) VerifyUiAsync(MainWindow);
 
         // window first, then read Winapp2 in the background while the first tab gets built.
         // before Activate the window came up 66 ms later

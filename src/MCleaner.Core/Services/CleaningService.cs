@@ -69,10 +69,11 @@ public class CleaningService(ICleanerHost host)
                     if (!seen.Add(file)) continue;
 
                     // Skip files that are truly inaccessible (hard lock / no permissions).
-                    var size = TryGetDeletableSize(file);
+                    var (size, lastWriteUtc) = TryGetDeletableSnapshot(file);
                     if (size < 0) continue;
 
                     result.FilesToDelete.Add(file);
+                    result.FileWriteTimesUtc[file] = lastWriteUtc;
                     result.FileSizes[file] = size;   // Classic shows it per file in the detail list
                     result.TotalBytes += size;
                 }
@@ -184,7 +185,7 @@ public class CleaningService(ICleanerHost host)
 
     // --- Clean ----------------------------------------------------
 
-    // deletes what the scan found. gone or locked in the meantime = skipped.
+    // deletes what the scan found. gone, changed or locked in the meantime = skipped.
     // gives back how many items and bytes really went
     private (int count, long bytes) Clean(ScanResult result, IProgress<string>? progress, CancellationToken token = default)
     {
@@ -196,6 +197,7 @@ public class CleaningService(ICleanerHost host)
 
         int count = 0;
         long bytes = 0;
+        bool skippedChanged = false;
         var registryExclusions = BuildRegistryExclusions(result.Entry);
         var fileExclusions = BuildFileExclusions(result.Entry);   // again here: an exclusion added after Analyze still counts
 
@@ -220,7 +222,16 @@ public class CleaningService(ICleanerHost host)
                     continue;
                 }
 
-                var size = new FileInfo(file).Length;
+                // size or last write differs from the scan (or there is no scan record) = not what was reviewed, keep it
+                var info = new FileInfo(file);
+                if (!info.Exists ||
+                    !result.FileSizes.TryGetValue(file, out var size) || info.Length != size ||
+                    !result.FileWriteTimesUtc.TryGetValue(file, out var lastWriteUtc) || info.LastWriteTimeUtc != lastWriteUtc)
+                {
+                    skippedChanged = true;
+                    continue;
+                }
+
                 // read-only (Go module cache, git objects) would throw, del /f does the same
                 if (File.GetAttributes(file).HasFlag(FileAttributes.ReadOnly))
                     File.SetAttributes(file, FileAttributes.Normal);
@@ -229,7 +240,7 @@ public class CleaningService(ICleanerHost host)
                 bytes += size;
                 progress?.Report(host.DeletedFile(file));
             }
-            catch { } //in use or already gone; skip silently
+            catch { } //in use or no access; skip silently
         }
 
         foreach (var regItem in result.RegistryToDelete)
@@ -245,8 +256,9 @@ public class CleaningService(ICleanerHost host)
             catch { }
         }
 
-        // REMOVESELF: prune directories that are now empty
-        foreach (var fk in result.Entry.FileKeys.Where(fk => fk.Flag == FileKeyFlag.RemoveSelf))
+        // REMOVESELF: prune directories that are now empty.
+        // not after a changed/vanished file: something is still working in there and may need its folders
+        foreach (var fk in result.Entry.FileKeys.Where(fk => !skippedChanged && fk.Flag == FileKeyFlag.RemoveSelf))
             foreach (var resolved in _expander.ResolvePaths(fk.Path))
                 TryPruneEmptyDirs(resolved);
 
@@ -408,10 +420,9 @@ public class CleaningService(ICleanerHost host)
 
     // asks windows for DELETE access (CreateFileW). somebody has it open without FILE_SHARE_DELETE
     // = locked, we skip it
-    // Yes, theres a TOCTOU gap between Analyze and Clean;file state can change in between
-    // Worst case: we report a slightly off size or try to delete something that moved. Both are caught silently.
-    //The goal here is simply to avoid counting files that are already undeletable right now
-    private static long TryGetDeletableSize(string path)
+    // File state can change between Analyze and Clean, so size + last write are recorded here and compared before delete.
+    // Not atomic: a write landing between that compare and File.Delete is still missed.
+    private static (long size, DateTime lastWriteUtc) TryGetDeletableSnapshot(string path)
     {
         const uint DELETE = 0x00010000;
         const uint FILE_SHARE_ALL = 0x7;   // Read | Write | Delete
@@ -419,10 +430,14 @@ public class CleaningService(ICleanerHost host)
 
         using var handle = CreateFileW(path, DELETE, FILE_SHARE_ALL,
                                        IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
-        if (handle.IsInvalid) return -1;   // locked; skip!
+        if (handle.IsInvalid) return (-1, default);   // locked; skip!
 
-        try { return new FileInfo(path).Length; }
-        catch { return -1; }
+        try
+        {
+            var info = new FileInfo(path);
+            return (info.Length, info.LastWriteTimeUtc);
+        }
+        catch { return (-1, default); }
     }
 
     // True if any rule matches;short-circuits on the first hit

@@ -59,3 +59,11 @@ SOFTWARE.
 - **Project:** Windows App SDK
 - **Repository:** https://github.com/microsoft/WindowsAppSDK
 - **License:** MIT License / Microsoft Software License Terms (Copyright (c) Microsoft Corporation)
+
+## Optional external integrations (not distributed in this source bundle)
+
+- Microsoft WinGet CLI — MIT, https://github.com/microsoft/winget-cli
+- rclone — MIT, https://github.com/rclone/rclone
+- TestDisk / PhotoRec including QPhotoRec — GPL-2.0, https://github.com/cgsecurity/testdisk
+
+These are separate programs. No third-party executables from these projects are embedded. Windows Update, Task Scheduler, CIM and the Recycle Bin are operating-system facilities governed by the user's Windows terms.

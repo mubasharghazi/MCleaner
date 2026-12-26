@@ -2,7 +2,7 @@
 ; Made by MachXel Technologies
 
 #define MyAppName "MCleaner"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "MachXel Technologies"
 #define MyAppURL "https://github.com/mubasharghazi/MCleaner"
 #define MyAppExeName "MCleaner.exe"

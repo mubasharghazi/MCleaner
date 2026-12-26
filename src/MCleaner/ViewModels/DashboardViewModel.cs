@@ -92,7 +92,7 @@ public partial class DashboardViewModel : ObservableObject
         ? $"Dry-run preview: {SelectedCount} selected · {ScanResult.FormatBytes(SelectedBytes)} selected for review"
         : HasScanned
             ? "No items selected."
-            : "Run a scan to preview reclaimable space across all 5 categories.";
+            : "Scan first to preview items. No changes until you confirm.";
     public bool CanCleanSelected => !IsBusy && SelectedCount > 0;
     public string CleanButtonLabel => SelectedCount > 0
         ? $"Clean Selected ({ScanResult.FormatBytes(SelectedBytes)})"
@@ -101,6 +101,7 @@ public partial class DashboardViewModel : ObservableObject
     public DashboardViewModel()
     {
         InitializeGroups();
+        OnModeIndexChanged(0);
         LoadDiskSummary();
     }
 
@@ -234,6 +235,19 @@ public partial class DashboardViewModel : ObservableObject
         NotifySelectionSummary();
     }
 
+    [ObservableProperty] public partial int ModeIndex { get; set; }
+
+    partial void OnModeIndexChanged(int value)
+    {
+        foreach (var group in Groups) { group.Items.Clear(); group.RefreshSummary(); }
+        HasScanned = false;
+        HasBanner = false;
+        HeroHeadline = value == 0 ? "Basic Cleaning" : "Advanced Cleaning";
+        HeroSubtext = value == 0 ? "Preview temporary files older than 7 days. No registry or browser history." : "Preview selected rules and large files. Nothing is preselected for removal.";
+        HealthLabel = "Not scanned";
+        NotifySelectionSummary();
+    }
+
     [RelayCommand]
     public async Task ScanAsync()
     {
@@ -261,13 +275,28 @@ public partial class DashboardViewModel : ObservableObject
 
         try
         {
-            var paths = CleanerPageViewModel.DatabasePaths();
-            var catalogue = await CleanerPageViewModel.ReadCatalogueAsync(paths);
-            if (catalogue.Total == 0 && catalogue.Installed.Count == 0)
-                throw new InvalidDataException("No rules loaded. Check the databases in Settings.");
-            var settings = AppSettings.Instance;
-            var allEntries = catalogue.Installed.Where(e => settings.HasSavedCleanerSelection
-                ? settings.SelectedEntries.Contains(e.Name) : e.Default).ToList();
+            if (AppSettings.LoadFailed) throw new InvalidOperationException("Cannot load exclusions.");
+            bool basic = ModeIndex == 0;
+            var cutoff = DateTime.UtcNow.AddDays(-7);
+            List<CleanerEntry> allEntries;
+            if (basic)
+            {
+                var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Temp");
+                if (!Directory.Exists(root) || (File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("User temporary folder unavailable.");
+                allEntries = [new CleanerEntry { Name = "Old temporary files (.tmp, 7+ days)",
+                    FileKeys = [new FileKeyEntry { Path = root, Pattern = "*.tmp", Flag = FileKeyFlag.Recurse }] }];
+            }
+            else
+            {
+                var paths = CleanerPageViewModel.DatabasePaths();
+                var catalogue = await CleanerPageViewModel.ReadCatalogueAsync(paths);
+                if (catalogue.Total == 0 && catalogue.Installed.Count == 0)
+                    throw new InvalidDataException("No rules loaded. Check the databases in Settings.");
+                var settings = AppSettings.Instance;
+                allEntries = catalogue.Installed.Where(e => settings.HasSavedCleanerSelection
+                    ? settings.SelectedEntries.Contains(e.Name) : e.Default).ToList();
+            }
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var totalSteps = Math.Max(1, allEntries.Count + 1);
             int done = 0;
@@ -295,11 +324,12 @@ public partial class DashboardViewModel : ObservableObject
 
                 if (entry.VolumeCache is null)
                 {
+                    if (basic) res.FilesToDelete.RemoveAll(f => !res.FileWriteTimesUtc.TryGetValue(f, out var when) || when >= cutoff || !f.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase));
                     res.FilesToDelete.RemoveAll(f => !seen.Add(f));
                     res.TotalBytes = res.FilesToDelete.Sum(f => res.FileSizes.GetValueOrDefault(f));
                     if (res.FilesToDelete.Count == 0 && res.RegistryToDelete.Count == 0) continue;
                 }
-                var groupKey = res.RegistryToDelete.Count > 0 ? "Registry" : ClassifyEntry(entry, res);
+                var groupKey = basic ? "System" : res.RegistryToDelete.Count > 0 ? "Registry" : ClassifyEntry(entry, res);
                 var firstPath = res.FilesToDelete.FirstOrDefault(Path.IsPathFullyQualified);
                 var subtitle = BuildSubtitle(res) + (string.IsNullOrEmpty(entry.Warning) ? "" : " • " + entry.Warning);
 
@@ -311,34 +341,38 @@ public partial class DashboardViewModel : ObservableObject
                     SizeBytes = res.TotalBytes,
                     PrimaryPath = firstPath,
                     ScanResult = res,
-                    IsSelected = !entry.IsCustom && entry.VolumeCache is null && res.RegistryToDelete.Count == 0 && string.IsNullOrEmpty(entry.Warning),
+                    IsSelected = basic,
                     OnSelectionChanged = NotifySelectionSummary
                 });
             }
 
-            // Large files scan (Downloads & Temp, 50 MB+, non-destructive preview; unchecked by default for safety!)
-            LiveStatus = "Scanning Downloads & Temp for large files (50 MB+)…";
-            ScanProgress = 94;
-            var userDownloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-            var tempDir = Path.GetTempPath();
-            var largeFiles = await Task.Run(
-                () => DiskToolsService.FindLargeFiles([userDownloads, tempDir], 50L * 1024 * 1024, 25, token),
-                token);
-
-            foreach (var lf in largeFiles)
+            if (!basic)
             {
-                if (!seen.Add(lf.FullPath) || _cleaner.IsFileProtected(lf.FullPath)) continue;
-                bucketed["LargeFiles"].Add(new DashboardItemViewModel
+                // Large files scan (Downloads & Temp, 50 MB+, non-destructive preview; unchecked by default for safety!)
+                LiveStatus = "Scanning Downloads & Temp for large files (50 MB+)…";
+                ScanProgress = 94;
+                var userDownloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+                var tempDir = Path.GetTempPath();
+                var largeFiles = await Task.Run(
+                    () => DiskToolsService.FindLargeFiles([userDownloads, tempDir], 50L * 1024 * 1024, 25, token),
+                    token);
+
+                foreach (var lf in largeFiles)
                 {
-                    GroupKey = "LargeFiles",
-                    Title = lf.Name,
-                    Subtitle = $"{lf.Folder} · Modified {lf.ModifiedText}",
-                    SizeBytes = lf.SizeBytes,
-                    PrimaryPath = lf.FullPath,
-                    LargeFilePath = lf.FullPath, Modified = lf.LastModified,
-                    IsSelected = false, // Large personal files require explicit opt-in
-                    OnSelectionChanged = NotifySelectionSummary
-                });
+                    if (!seen.Add(lf.FullPath) || _cleaner.IsFileProtected(lf.FullPath)) continue;
+                    bucketed["LargeFiles"].Add(new DashboardItemViewModel
+                    {
+                        GroupKey = "LargeFiles",
+                        Title = lf.Name,
+                        Subtitle = $"{lf.Folder} · Modified {lf.ModifiedText}",
+                        SizeBytes = lf.SizeBytes,
+                        PrimaryPath = lf.FullPath,
+                        LargeFilePath = lf.FullPath, Modified = lf.LastModified,
+                        IsSelected = false, // Large personal files require explicit opt-in
+                        OnSelectionChanged = NotifySelectionSummary
+                    });
+                }
+
             }
 
             foreach (var g in Groups)
@@ -357,10 +391,10 @@ public partial class DashboardViewModel : ObservableObject
             var totalCount = Groups.Sum(g => g.ItemCount);
             HeroHeadline = totalCount > 0
                 ? $"{ScanResult.FormatBytes(totalFound)} Found Across {totalCount} Items"
-                : "Your PC Is Clean";
+                : "No matches in this scan";
             HeroSubtext = totalCount > 0
                 ? "Dry-run preview complete. Review cards below, use inline row actions, or clean selected items from the bottom bar."
-                : "No reclaimable junk or large temporary files were detected.";
+                : "No eligible files or entries found for the selected mode.";
             LiveStatus = "Dry-run preview ready.";
         }
         catch (OperationCanceledException)
@@ -384,7 +418,7 @@ public partial class DashboardViewModel : ObservableObject
     }
 
     public Task CleanSingleItemAsync(DashboardItemViewModel item) => CleanAsync([item]);
-    public Task CleanSelectedAsync() => CleanAsync(Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).ToList());
+    public Task CleanReviewedAsync(List<DashboardItemViewModel> reviewed) => CleanAsync(reviewed);
 
     private async Task CleanAsync(List<DashboardItemViewModel> selected)
     {

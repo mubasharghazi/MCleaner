@@ -11,6 +11,7 @@ public class ScanResult
     public CleanerEntry Entry { get; set; } = null!;                        // The entry that was analyzed; used after cleaning for REMOVESELF logic.
     public List<string> FilesToDelete { get; set; } = new();                // Absolute file paths collected during analysis that are safe to delete.
     public Dictionary<string, long> FileSizes { get; set; } = new(StringComparer.OrdinalIgnoreCase); // Bytes per file, or per Windows cleanup handler for Winsys.ini entries.
+    public Dictionary<string, DateTime> FileWriteTimesUtc { get; set; } = new(StringComparer.OrdinalIgnoreCase); // Last write per file at scan time; with FileSizes, lets Clean skip files changed since.
     public List<RegistryItemToDelete> RegistryToDelete { get; set; } = new(); // Registry keys/values collected during analysis that are safe to delete.
     public long TotalBytes { get; set; }                                    // Sum of file sizes at scan time, updated incrementally as files are found.
     public string BackupFolder { get; set; } = "";

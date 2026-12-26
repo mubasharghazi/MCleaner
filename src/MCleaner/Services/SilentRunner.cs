@@ -13,6 +13,8 @@ public static class SilentRunner
 
     public static async Task RunAsync(bool shutdown)
     {
+        if (AppSettings.LoadFailed) { Microsoft.UI.Xaml.Application.Current.Exit(); return; }
+        var elapsed = System.Diagnostics.Stopwatch.StartNew();
         var paths = AppSettings.Instance.ResolveDatabasePaths().ToList();
         if (paths.Count == 0)
             paths.Add(AppPaths.Resolve("Winapp2.ini"));
@@ -36,12 +38,15 @@ public static class SilentRunner
         var saved    = settings.SelectedEntries;
         var selected = allEntries
             .Where(detection.IsInstalled)
+            .Where(e => !e.Name.Contains("Web Browsing History", StringComparison.OrdinalIgnoreCase))
             .Where(e => settings.HasSavedCleanerSelection ? saved.Contains(e.Name) : e.Default)
             .ToList();
 
         var log          = new StringBuilder();
         int  totalItems  = 0;
         long totalBytes  = 0;
+        int completedRules = 0;
+        var backupFolders = new List<string>();
 
         log.AppendLine($"[{DateTime.Now:yyyy-MM-dd HH:mm}]  MCleaner /AUTO{(shutdown ? " /SHUTDOWN" : "")}");
         log.AppendLine(new string('─', 60));
@@ -59,15 +64,10 @@ public static class SilentRunner
             totalItems += count;
             totalBytes += bytes;
 
-            log.AppendLine();
-            log.AppendLine(entry.Name);
-
-            foreach (var file in result.FilesToDelete)
-                log.AppendLine($"  {file}");
-
-            foreach (var reg in result.RegistryToDelete)
-                log.AppendLine($"  {reg}");
-
+            if (count > 0 || bytes > 0) completedRules++;
+            if (!string.IsNullOrEmpty(result.BackupFolder)) backupFolders.Add(result.BackupFolder);
+            // Scan candidates include protected, changed and locked files. Do not
+            // list them as deleted or store user file paths in scheduled logs.
             log.AppendLine($"  → {count} items · {ScanResult.FormatBytes(bytes)}");
         }
 
@@ -76,8 +76,13 @@ public static class SilentRunner
         log.AppendLine($"Total: {totalItems} items · {ScanResult.FormatBytes(totalBytes)}");
         log.AppendLine();
 
-        CleaningHistoryService.Append(new CleaningHistoryRecord { Categories = "Scheduled", FilesRemoved = totalItems, BytesReclaimed = totalBytes, ItemsCleaned = selected.Count });
-        await WriteLogAsync(log.ToString());
+        CleaningHistoryService.Append(new CleaningHistoryRecord
+        {
+            Categories = "Scheduled", FilesRemoved = totalItems, BytesReclaimed = totalBytes,
+            ItemsCleaned = completedRules, DurationSeconds = elapsed.Elapsed.TotalSeconds,
+            BackupPath = string.Join("; ", backupFolders)
+        });
+        if (settings.CleanHistoryEnabled) await WriteLogAsync(log.ToString());
         await PostCleanService.RunTasksAsync(TimeSpan.FromSeconds(10));   // capped, nobody's watching
 
         if (shutdown)

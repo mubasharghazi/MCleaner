@@ -1,4 +1,4 @@
-"""Check built payloads, then independently fetch and compare the published bytes."""
+"""Check built payloads, then independently fetch and compare the draft release bytes."""
 import hashlib, json, os, subprocess, sys, zipfile
 from pathlib import Path
 
@@ -17,6 +17,13 @@ def digest(path):
 
 def gh(*args):
     return subprocess.check_output(['gh', *args], encoding='utf-8')
+
+def draft_assets(expected):
+    release = json.loads(gh('release','view',tag,'--json','assets,isDraft'))
+    require(release['isDraft'], tag + ' is already published; refusing to modify it')
+    assets = {a['name']:a for a in release['assets']}
+    require(sorted(a['name'] for a in release['assets']) == sorted(expected), 'unexpected release assets')
+    return assets
 
 def check(folder):
     with zipfile.ZipFile(folder / names[2]) as z:
@@ -48,7 +55,7 @@ if sys.argv[1] == 'local':
 else:
     dest = Path(os.environ['RUNNER_TEMP']) / 'fresh-downloads'
     dest.mkdir(exist_ok=True)
-    assets = {a['name']:a for a in json.loads(gh('release','view',tag,'--json','assets'))['assets']}
+    assets = draft_assets(names)
     lines = []
     for name in names:
         gh('release','download',tag,'-p',name,'-D',str(dest),'--clobber')
@@ -61,7 +68,9 @@ else:
     check(dest)
     manifest = root/'SHA256SUMS.txt'
     manifest.write_bytes(''.join(lines).encode('ascii'))
+    draft_assets(names)
     gh('release','upload',tag,str(manifest))
     gh('release','download',tag,'-p',manifest.name,'-D',str(dest),'--clobber')
     require((dest/manifest.name).read_bytes() == manifest.read_bytes(), 'checksum manifest mismatch')
-    print('PASS: published manifest downloaded and verified')
+    draft_assets(names + [manifest.name])
+    print('PASS: draft manifest downloaded and verified')

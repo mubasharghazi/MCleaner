@@ -18,16 +18,45 @@ public sealed partial class ToolsPage : Page
         DupPathBox.Text = Directory.Exists(downloads) ? downloads : userProfile;
         DiskPathBox.Text = userProfile;
 
-        Loaded += (_, _) =>
-        {
-            RefreshStartup();
-            RefreshHistory();
-        };
+        ToolPicker.SelectedIndex = 0;
     }
 
-    private void SwitchTab_Click(object sender, RoutedEventArgs e)
+    internal async Task VerifyPanelsAsync()
     {
-        if (sender is not Button { Tag: string tab }) return;
+        for (int i = 0; i < 6; i++)
+        {
+            ToolPicker.SelectedIndex = i;
+            await Task.Delay(300);
+            if (CareBody.Content is not UserControl control || !control.IsLoaded || control.ActualWidth <= 0 ||
+                _tools.Count != i + 1 || CareScroll.Visibility != Visibility.Visible)
+                throw new InvalidOperationException($"Tool panel {i} did not load");
+        }
+    }
+
+    private readonly Dictionary<string, UserControl> _tools = new();
+
+    private void ToolChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ToolPicker.SelectedItem is not ComboBoxItem { Tag: string tab }) return;
+        ToolStatusText.Text = "";
+        CareScroll.Visibility = Visibility.Collapsed;
+        if (tab is "Optimize" or "Cloud" or "Updates" or "Browser" or "Restore" or "Info")
+        {
+            if (!_tools.TryGetValue(tab, out var tool))
+            {
+                tool = tab switch
+                {
+                    "Cloud" => new CloudCare(), "Updates" => new UpdateCare(),
+                    "Browser" => new BrowserCare(), "Restore" => new RestoreCare(),
+                    _ => new MachineCare(tab == "Info", () => ToolPicker.SelectedIndex = 6)
+                };
+                _tools.Add(tab, tool);
+            }
+            CareBody.Content = tool;
+            CareScroll.Visibility = Visibility.Visible;
+            CareScroll.ChangeView(null, 0, null, true);
+        }
+        if (tab == "Startup") RefreshStartup();
         PanelStartup.Visibility    = tab == "Startup"    ? Visibility.Visible : Visibility.Collapsed;
         PanelLarge.Visibility      = tab == "Large"      ? Visibility.Visible : Visibility.Collapsed;
         PanelDuplicates.Visibility = tab == "Duplicates" ? Visibility.Visible : Visibility.Collapsed;

@@ -34,6 +34,26 @@ public sealed partial class MainWindow : Window
         UpdateCaptionInset();
     }
 
+    internal async Task VerifyNavigationAsync()
+    {
+        await Task.Delay(1200);
+        if (_activeFrame?.Content is not HomePage home || !home.IsLoaded) throw new InvalidOperationException("Home did not load");
+        home.ViewModel.ModeIndex = 1;
+        await Task.Delay(300);
+        home.ViewModel.ModeIndex = 0;
+        SelectPage(PluginCatalog.Tools);
+        await Task.Delay(600);
+        if (_activeFrame?.Content is not ToolsPage tools || !tools.IsLoaded) throw new InvalidOperationException("Tools did not load");
+        await tools.VerifyPanelsAsync();
+        SelectPage(PluginCatalog.About);
+        await Task.Delay(600);
+        if (_activeFrame?.Content is not AboutPage about || !about.IsLoaded || !about.VersionBadge.StartsWith("v" + AppInfo.VersionString))
+            throw new InvalidOperationException("About did not load");
+        SelectPage(PluginCatalog.Home);
+        await Task.Delay(400);
+        if (_activeFrame?.Content != home || !home.IsLoaded) throw new InvalidOperationException("Home did not resume");
+    }
+
     private void LoadSystemInfoAsync()
     {
         _ = Task.Run(() =>
