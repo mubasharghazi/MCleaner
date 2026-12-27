@@ -38,13 +38,20 @@ public sealed partial class ToolsPage : Page
 
     private CancellationTokenSource? _scan;
     private void CancelScan_Click(object sender, RoutedEventArgs args) => _scan?.Cancel();
+    private void SetScanControls(bool enabled)
+    {
+        ToolPicker.IsEnabled = LargePathBox.IsEnabled = LargeThresholdBox.IsEnabled = enabled;
+        DupPathBox.IsEnabled = DiskPathBox.IsEnabled = enabled;
+        StartLargeFiles.IsEnabled = StartDuplicates.IsEnabled = StartDisk.IsEnabled = enabled;
+    }
+
     private async Task ScanFolderAsync(string folder, Func<CancellationToken, Task> work)
     {
         if (_scan != null) return;
         if (!Directory.Exists(folder)) { ToolStatusText.Text = "Choose an accessible folder first."; return; }
         using var source = new CancellationTokenSource();
         _scan = source;
-        ToolPicker.IsEnabled = PanelLarge.IsEnabled = PanelDuplicates.IsEnabled = PanelDisk.IsEnabled = false;
+        SetScanControls(false);
         CancelTool.Visibility = ToolSpinner.Visibility = Visibility.Visible;
         ToolSpinner.IsActive = true;
         try { await work(source.Token); }
@@ -53,7 +60,7 @@ public sealed partial class ToolsPage : Page
         finally
         {
             _scan = null;
-            ToolPicker.IsEnabled = PanelLarge.IsEnabled = PanelDuplicates.IsEnabled = PanelDisk.IsEnabled = true;
+            SetScanControls(true);
             ToolSpinner.IsActive = false;
             CancelTool.Visibility = ToolSpinner.Visibility = Visibility.Collapsed;
         }

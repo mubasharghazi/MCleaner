@@ -110,7 +110,7 @@
                             <ComboBoxItem Content="500 MB+" Tag="500" />
                             <ComboBoxItem Content="1 GB+" Tag="1024" />
                         </ComboBox>
-                        <Button Grid.Column="2" Content="Find Large Files" Click="ScanLargeFiles_Click"
+                        <Button Grid.Column="2" Content="Find Large Files" x:Name="StartLargeFiles" Click="ScanLargeFiles_Click"
                                 Background="{ThemeResource BrandAccentBrush}" Foreground="{ThemeResource ScanActionForegroundBrush}" BorderThickness="0" CornerRadius="8" Height="34" Padding="16,0" />
                     </Grid>
 
@@ -164,7 +164,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBox AutomationProperties.Name="Folder to scan" x:Name="DupPathBox" PlaceholderText="Folder to scan for SHA-256 duplicates" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="Find Duplicates" Click="ScanDuplicates_Click"
+                        <Button Grid.Column="1" Content="Find Duplicates" x:Name="StartDuplicates" Click="ScanDuplicates_Click"
                                 Background="{ThemeResource BrandAccentBrush}" Foreground="{ThemeResource ScanActionForegroundBrush}" BorderThickness="0" CornerRadius="8" Height="34" Padding="16,0" />
                     </Grid>
 
@@ -219,7 +219,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBox AutomationProperties.Name="Folder to scan" x:Name="DiskPathBox" PlaceholderText="Drive or folder to analyze (e.g. C:\Users\You)" VerticalAlignment="Center" />
-                        <Button Grid.Column="1" Content="Analyze Space" Click="ScanDisk_Click"
+                        <Button Grid.Column="1" Content="Analyze Space" x:Name="StartDisk" Click="ScanDisk_Click"
                                 Background="{ThemeResource BrandAccentBrush}" Foreground="{ThemeResource ScanActionForegroundBrush}" BorderThickness="0" CornerRadius="8" Height="34" Padding="16,0" />
                     </Grid>
 
