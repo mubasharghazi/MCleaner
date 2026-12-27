@@ -52,7 +52,9 @@ public static class DiskToolsService
         int maxResults = 60,
         CancellationToken ct = default)
     {
-        var found = new List<LargeFileEntry>();
+        ct.ThrowIfCancellationRequested();
+        if (maxResults <= 0) return [];
+        var found = new PriorityQueue<LargeFileEntry, long>();
         var opts = new EnumerationOptions
         {
             RecurseSubdirectories = true,
@@ -70,25 +72,29 @@ public static class DiskToolsService
                     try
                     {
                         var info = new FileInfo(file);
-                        if (info.Length >= minBytes)
+                        if (info.Length >= minBytes && (found.Count < maxResults || info.Length > found.Peek().SizeBytes))
                         {
-                            found.Add(new LargeFileEntry
+                            found.Enqueue(new LargeFileEntry
                             {
                                 Name = info.Name,
                                 FullPath = info.FullName,
                                 Folder = info.DirectoryName ?? "",
                                 SizeBytes = info.Length,
                                 LastModified = info.LastWriteTime
-                            });
+                            }, info.Length);
+                            if (found.Count > maxResults) found.Dequeue();
                         }
                     }
+                    catch (OperationCanceledException) { throw; }
                     catch { }
                 }
             }
+            catch (OperationCanceledException) { throw; }
             catch { }
         }
 
-        return found
+        ct.ThrowIfCancellationRequested();
+        return found.UnorderedItems.Select(x => x.Element)
             .OrderByDescending(f => f.SizeBytes)
             .Take(maxResults)
             .ToList();
@@ -100,6 +106,7 @@ public static class DiskToolsService
         int maxGroups = 40,
         CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(rootFolder) || !Directory.Exists(rootFolder))
             return [];
 
@@ -124,9 +131,11 @@ public static class DiskToolsService
                         bySize[fi.Length] = bucket = [];
                     bucket.Add(fi);
                 }
+                catch (OperationCanceledException) { throw; }
                 catch { }
             }
         }
+        catch (OperationCanceledException) { throw; }
         catch { }
 
         var results = new List<DuplicateFileEntry>();
@@ -141,7 +150,7 @@ public static class DiskToolsService
             foreach (var fi in sizeBucket.Value)
             {
                 ct.ThrowIfCancellationRequested();
-                var hash = ComputeSha256(fi.FullName);
+                var hash = ComputeSha256(fi.FullName, ct);
                 if (hash is null) continue;
                 if (!byHash.TryGetValue(hash, out var list))
                     byHash[hash] = list = [];
@@ -150,6 +159,8 @@ public static class DiskToolsService
 
             foreach (var kv in byHash.Where(h => h.Value.Count > 1))
             {
+                ct.ThrowIfCancellationRequested();
+                if (groups >= maxGroups) return results;
                 groups++;
                 var ordered = kv.Value.OrderBy(f => f.CreationTimeUtc).ToList();
                 for (int i = 0; i < ordered.Count; i++)
@@ -168,11 +179,13 @@ public static class DiskToolsService
             }
         }
 
+        ct.ThrowIfCancellationRequested();
         return results;
     }
 
     public static List<DiskFolderEntry> AnalyzeDiskSpace(string rootFolder, int maxEntries = 30, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(rootFolder) || !Directory.Exists(rootFolder))
             return [];
 
@@ -197,6 +210,7 @@ public static class DiskToolsService
             if (rootFilesCount > 0)
                 raw.Add(("(Root Files)", rootFolder, rootFilesBytes, rootFilesCount));
         }
+        catch (OperationCanceledException) { throw; }
         catch { }
 
         // Each immediate subdirectory
@@ -215,14 +229,17 @@ public static class DiskToolsService
                         try { bytes += new FileInfo(f).Length; count++; } catch { }
                     }
                 }
+                catch (OperationCanceledException) { throw; }
                 catch { }
 
                 if (bytes > 0 || count > 0)
                     raw.Add((Path.GetFileName(dir), dir, bytes, count));
             }
         }
+        catch (OperationCanceledException) { throw; }
         catch { }
 
+        ct.ThrowIfCancellationRequested();
         long total = Math.Max(1, raw.Sum(r => r.Bytes));
         return raw
             .OrderByDescending(r => r.Bytes)
@@ -238,14 +255,15 @@ public static class DiskToolsService
             .ToList();
     }
 
-    private static string? ComputeSha256(string path)
+    private static string? ComputeSha256(string path, CancellationToken ct)
     {
         try
         {
             using var stream = File.OpenRead(path);
-            var hash = SHA256.HashData(stream);
+            var hash = SHA256.HashDataAsync(stream, ct).AsTask().GetAwaiter().GetResult();
             return Convert.ToHexString(hash);
         }
+        catch (OperationCanceledException) { throw; }
         catch
         {
             return null;

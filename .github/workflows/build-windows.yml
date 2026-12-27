@@ -268,7 +268,7 @@ jobs:
           ## MCleaner $TAG
           **Made by MachXel Technologies**
 
-          Basic Cleaning previews local temporary files older than seven days. Advanced Cleaning lets you review rules and large files before confirming removal. Back up important files first: cleanup rules can permanently delete data.
+          Basic Cleaning previews old temporary files (7 days), optional temporary logs (14 days) and crash reports (30 days). Only temporary files start selected. The full-width dashboard now includes shortcuts to disk usage, duplicates and history. This version also fixes scan cancellation and the duplicate group limit. Advanced Cleaning lets you review rules and large files before confirming removal. Back up important files first: cleanup rules can permanently delete data.
 
           Tools includes power plans, startup management, hardware details, scheduled browser history cleanup, Recycle Bin restore, Windows driver checks and WinGet upgrades. Driver installation takes place in Windows Settings. Google Drive requires separately configured rclone; deep recovery requires QPhotoRec. Neither is bundled. See the README for setup and limitations.
 

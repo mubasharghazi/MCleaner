@@ -17,6 +17,18 @@ public sealed partial class HomePage : Page
         InitializeComponent();
     }
 
+    internal void CheckLayout()
+    {
+        if (ActualWidth <= 0 || Math.Abs(ActualWidth - DashboardBody.ActualWidth - 40) > 26)
+            throw new InvalidOperationException("Dashboard did not fill its window");
+    }
+
+    private void OpenTool_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string tag } && Application.Current is App app)
+            app.MainWindow?.OpenTool(tag);
+    }
+
     // Accessible names for icon-only and repeated row controls (used by x:Bind).
     public static string SelectLabel(string title, string size) => $"Select {title}, {size}";
     public static string CleanLabel(string title) => $"Review and clean {title}";
@@ -125,6 +137,12 @@ public sealed partial class HomePage : Page
             var text = $"{item.Title} — {item.SizeText}{Environment.NewLine}{category} · {item.Subtitle}";
             if (item.IsLargeFile) text += Environment.NewLine + item.LargeFilePath;
             review.Children.Add(ReviewText(text));
+            if (item.GroupKey.StartsWith("Basic") && item.ScanResult is { } scan)
+            {
+                var files = new ListView { ItemsSource = scan.FilesToDelete, MaxHeight = 160, SelectionMode = ListViewSelectionMode.None };
+                AutomationProperties.SetName(files, "Files to remove: " + item.Title);
+                review.Children.Add(files);
+            }
         }
     }
 

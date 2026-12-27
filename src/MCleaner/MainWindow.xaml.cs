@@ -19,6 +19,23 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        RootGrid.SizeChanged += (_, args) =>
+        {
+            double width = args.NewSize.Width;
+            bool compact = width < 1140;
+            foreach (var btn in new[] { NavHome, NavTools, NavRules, NavMore, NavSettings, NavAbout })
+            {
+                if (btn.Content is not StackPanel content) continue;
+                var label = content.Children.OfType<TextBlock>().First();
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(btn, label.Text);
+                ToolTipService.SetToolTip(btn, label.Text);
+                label.Visibility = compact && (width < 940 || btn == NavMore || btn == NavSettings || btn == NavAbout)
+                    ? Visibility.Collapsed : Visibility.Visible;
+                btn.Padding = new Thickness(compact ? 8 : 13, 0, compact ? 8 : 13, 0);
+            }
+            SearchBox.Width = width < 1000 ? 115 : 184;
+            BrandName.Visibility = width < 820 ? Visibility.Collapsed : Visibility.Visible;
+        };
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleDragRegion);
 
@@ -38,13 +55,24 @@ public sealed partial class MainWindow : Window
     {
         await Task.Delay(1200);
         if (_activeFrame?.Content is not HomePage home || !home.IsLoaded) throw new InvalidOperationException("Home did not load");
+        foreach (int width in new[] { 880, 1560 })
+        {
+            AppWindow.Resize(new Windows.Graphics.SizeInt32(width, 760));
+            await Task.Delay(450);
+            home.CheckLayout();
+        }
+        await home.ViewModel.ScanAsync();
+        if (!home.ViewModel.HasScanned || home.ViewModel.Groups.Count != 3) throw new InvalidOperationException("Basic preview failed");
         home.ViewModel.ModeIndex = 1;
         await Task.Delay(300);
+        if (home.ViewModel.Groups.Count != 5) throw new InvalidOperationException("Advanced categories missing");
         home.ViewModel.ModeIndex = 0;
         SelectPage(PluginCatalog.Tools);
         await Task.Delay(600);
         if (_activeFrame?.Content is not ToolsPage tools || !tools.IsLoaded) throw new InvalidOperationException("Tools did not load");
         await tools.VerifyPanelsAsync();
+        foreach (var tag in new[] { "Duplicates", "Disk", "History" }) { OpenTool(tag); await Task.Delay(200); }
+
         SelectPage(PluginCatalog.About);
         await Task.Delay(600);
         if (_activeFrame?.Content is not AboutPage about || !about.IsLoaded || !about.VersionBadge.StartsWith("v" + AppInfo.VersionString))
@@ -73,6 +101,12 @@ public sealed partial class MainWindow : Window
     {
         // Utilities flyout rebuilds dynamically on open; refresh pill styling here.
         UpdateNavPills();
+    }
+
+    internal void OpenTool(string tag)
+    {
+        SelectPage(PluginCatalog.Tools);
+        if (_activeFrame?.Content is ToolsPage page) page.OpenTool(tag);
     }
 
     private void NavHome_Click(object sender, RoutedEventArgs e) => SelectPage(PluginCatalog.Home);

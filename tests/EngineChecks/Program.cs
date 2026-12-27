@@ -52,6 +52,48 @@ try
             throw new Exception($"{change}: changed file not preserved or folders pruned");
     }
     Console.WriteLine("PASS: unchanged cleaned, changed size/time skipped without pruning");
+    var fixture = folder.CreateSubdirectory("limits");
+    for (var pair = 0; pair < 45; pair++)
+        foreach (var suffix in new[] { "a", "b" })
+            File.WriteAllBytes(Path.Combine(fixture.FullName, pair + suffix), [(byte)pair]);
+    var duplicates = DiskToolsService.FindDuplicates(fixture.FullName, 1);
+    if (duplicates.Count != 80 || duplicates.Count(f => f.IsPrimaryCopy) != 40) throw new Exception("Group cap");
+    File.WriteAllBytes(Path.Combine(fixture.FullName, "largest"), new byte[512]);
+    var largest = DiskToolsService.FindLargeFiles([fixture.FullName], 1, 5);
+    if (largest.Count != 5 || largest.First().SizeBytes != 512) throw new Exception("Top files");
+    var cancelled = new CancellationToken(true);
+    static void ExpectCancelled(Action run)
+    {
+        try { run(); throw new Exception("Cancellation swallowed"); }
+        catch (OperationCanceledException) { }
+    }
+    ExpectCancelled(() => DiskToolsService.FindLargeFiles([fixture.FullName], ct: cancelled));
+    ExpectCancelled(() => DiskToolsService.FindDuplicates(fixture.FullName, ct: cancelled));
+    ExpectCancelled(() => DiskToolsService.AnalyzeDiskSpace(fixture.FullName, ct: cancelled));
+    Console.WriteLine("PASS: 40-group limit, bounded largest files, all three cancellation paths");
+    var now = DateTime.UtcNow;
+    var temp = folder.CreateSubdirectory("Temp");
+    var dumps = folder.CreateSubdirectory("CrashDumps");
+    foreach (var (dir, pattern, days) in new[] { (temp, ".tmp", 7), (temp, ".log", 14), (dumps, ".dmp", 30) })
+    {
+        foreach (var age in new[] { days - 1, days + 1 })
+        {
+            var file = Path.Combine(dir.FullName, age + pattern);
+            File.WriteAllBytes(file, new byte[57]);
+            File.SetLastWriteTimeUtc(file, now.AddDays(-age));
+        }
+    }
+    var entries = BasicScan.Entries(folder.FullName);
+    if (entries.Count != 3) throw new Exception("Basic scope");
+    foreach (var rule in entries)
+    {
+        var scan = await service.AnalyzeAsync(rule);
+        BasicScan.Filter(scan, now, default);
+        if (scan.TotalBytes != 57 || scan.FilesToDelete.Count != 1 || scan.RegistryToDelete.Count != 0 ||
+            !File.Exists(scan.FilesToDelete.Single())) throw new Exception("Basic age filter");
+    }
+    if (temp.GetFiles().Length != 4 || dumps.GetFiles().Length != 2) throw new Exception("Preview modified fixture");
+    Console.WriteLine("PASS: Basic preview, seven, fourteen and thirty day filters, no registry or deletions");
 }
 finally { folder.Delete(true); }
 

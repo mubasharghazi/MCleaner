@@ -18,7 +18,7 @@
         </Grid.RowDefinitions>
         <StackPanel Margin="28,18,28,0" Spacing="4">
             <TextBlock Text="Scan preferences" FontSize="24" FontWeight="SemiBold" />
-            <TextBlock Text="Choose rules for Home and scheduled cleanup. Review warnings before enabling a rule. Changes save automatically." TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="Choose rules for Advanced Cleaning and scheduled cleanup. Review warnings before enabling a rule. Changes save automatically." TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
         <Grid Grid.Row="1" Margin="28,16">
 

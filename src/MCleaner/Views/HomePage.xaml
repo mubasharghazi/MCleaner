@@ -13,6 +13,20 @@
     </Page.Resources>
 
     <Grid>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="NarrowHome">
+                    <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ScoreDial.Visibility" Value="Collapsed" />
+                        <Setter Target="DiskChip.Visibility" Value="Collapsed" />
+                        <Setter Target="DetailHint.Visibility" Value="Collapsed" />
+                        <Setter Target="SelectionText.Visibility" Value="Collapsed" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="WideHome"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="810" /></VisualState.StateTriggers></VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="1" />
@@ -20,8 +34,8 @@
         </Grid.RowDefinitions>
 
         <!-- SCROLLABLE MODERN DASHBOARD -->
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="24,20,24,24" Spacing="18" MaxWidth="1160" HorizontalAlignment="Stretch">
+        <ScrollViewer Grid.Row="0" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="DashboardBody" Margin="20,16,20,20" Spacing="16" HorizontalAlignment="Stretch">
 
                 <!-- Status notification banner -->
                 <InfoBar IsOpen="{x:Bind ViewModel.HasBanner, Mode=TwoWay}"
@@ -33,8 +47,8 @@
                         BorderBrush="{ThemeResource ShellHairlineBrush}"
                         BorderThickness="1"
                         CornerRadius="16"
-                        Padding="28,24">
-                    <Grid ColumnSpacing="28">
+                        Padding="22,20">
+                    <Grid ColumnSpacing="20">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -42,14 +56,14 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Circular Health Score Gauge -->
-                        <Grid Grid.Column="0" Width="124" Height="124" VerticalAlignment="Center">
-                            <ProgressRing Width="124" Height="124"
+                        <Grid x:Name="ScoreDial" Grid.Column="0" Width="104" Height="104" VerticalAlignment="Center">
+                            <ProgressRing Width="104" Height="104"
                                           IsActive="True"
                                           IsIndeterminate="False"
                                           Maximum="100"
                                           Value="100"
                                           Foreground="{ThemeResource HeroRingTrackBrush}" />
-                            <ProgressRing Width="124" Height="124"
+                            <ProgressRing Width="104" Height="104"
                                           IsActive="True"
                                           IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
                                           Maximum="100"
@@ -61,7 +75,7 @@
                                            FontSize="30"
                                            FontWeight="Bold"
                                            HorizontalAlignment="Center" />
-                                <TextBlock Text="HEALTH" ToolTipService.ToolTip="Clutter estimate from rule count and size, not a security assessment."
+                                <TextBlock Text="PC HEALTH" ToolTipService.ToolTip="Clutter estimate from rule count and size, not a security assessment."
                                            FontSize="10"
                                            FontWeight="SemiBold"
                                            CharacterSpacing="90"
@@ -80,7 +94,7 @@
                                                FontWeight="SemiBold"
                                                Foreground="{ThemeResource CleanPrimaryBrush}" />
                                 </Border>
-                                <Border Background="{ThemeResource BrandAccentSoftBrush}"
+                                <Border x:Name="DiskChip" Background="{ThemeResource BrandAccentSoftBrush}"
                                         CornerRadius="12" Padding="10,3"
                                         Visibility="{x:Bind ViewModel.DiskSummary, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
                                     <TextBlock Text="{x:Bind ViewModel.DiskSummary, Mode=OneWay}"
@@ -91,7 +105,7 @@
                             </StackPanel>
 
                             <TextBlock Text="{x:Bind ViewModel.HeroHeadline, Mode=OneWay}"
-                                       FontSize="24"
+                                       FontSize="25"
                                        FontWeight="Bold"
                                        TextWrapping="Wrap" />
 
@@ -103,7 +117,7 @@
                             <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" Margin="0,4,0,0">
                                 <ProgressBar Maximum="100" Value="{x:Bind ViewModel.ScanProgress, Mode=OneWay}" />
                                 <TextBlock Text="{x:Bind ViewModel.LiveStatus, Mode=OneWay}"
-                                           FontSize="11.5"
+                                           FontSize="12"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
@@ -120,10 +134,10 @@
                             <Button Command="{x:Bind ViewModel.ScanCommand}"
                                     Visibility="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                     Background="{ThemeResource BrandAccentBrush}"
-                                    Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                    Foreground="{ThemeResource ScanActionForegroundBrush}"
                                     BorderThickness="0"
                                     CornerRadius="12"
-                                    MinWidth="168"
+                                    HorizontalAlignment="Stretch" MinWidth="176"
                                     Height="52"
                                     Padding="24,0">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
@@ -135,7 +149,7 @@
                             <Button Command="{x:Bind ViewModel.CancelCommand}"
                                     Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
                                     CornerRadius="12"
-                                    MinWidth="168"
+                                    HorizontalAlignment="Stretch" MinWidth="176"
                                     Height="52"
                                     Padding="24,0">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -147,10 +161,38 @@
                     </Grid>
                 </Border>
 
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Tag="Disk" Click="OpenTool_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="14,10" CornerRadius="10">
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xEDA2;" Foreground="{ThemeResource BrandAccentBrush}" FontSize="17" />
+                            <TextBlock Grid.Column="1" Text="Disk usage" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="11" />
+                        </Grid>
+                    </Button>
+                    <Button Grid.Column="1" Tag="Duplicates" Click="OpenTool_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="14,10" CornerRadius="10">
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8C8;" Foreground="{ThemeResource BrandAccentBrush}" FontSize="17" />
+                            <TextBlock Grid.Column="1" Text="Find duplicates" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="11" />
+                        </Grid>
+                    </Button>
+                    <Button Grid.Column="2" Tag="History" Click="OpenTool_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="14,10" CornerRadius="10">
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE81C;" Foreground="{ThemeResource BrandAccentBrush}" FontSize="17" />
+                            <TextBlock Grid.Column="1" Text="Cleanup history" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="11" />
+                        </Grid>
+                    </Button>
+                </Grid>
+
                 <!-- SECTION TITLE -->
                 <Grid>
-                    <TextBlock Text="Scan Categories" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock Text="Click any card to inspect items · Inline actions &amp; right-click menu on every row"
+                    <TextBlock Text="Scan details" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="DetailHint" Text="Choose a category to see details"
                                FontSize="12"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                HorizontalAlignment="Right"
@@ -176,7 +218,7 @@
                                             Command="{x:Bind ToggleExpandCommand}"
                                             HorizontalAlignment="Stretch"
                                             HorizontalContentAlignment="Stretch"
-                                            Padding="18,14"
+                                            Padding="16,12"
                                             CornerRadius="14"
                                             BorderThickness="0">
                                         <Grid ColumnSpacing="14">
@@ -199,8 +241,8 @@
                                             </Border>
 
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                                <TextBlock Text="{x:Bind Title}" FontSize="14.5" FontWeight="SemiBold" />
-                                                <TextBlock Text="{x:Bind Description}"
+                                                <TextBlock Text="{x:Bind Title}" FontSize="15" FontWeight="SemiBold" />
+                                                <TextBlock Text="{x:Bind Description}" TextWrapping="Wrap"
                                                            FontSize="12"
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </StackPanel>
@@ -211,7 +253,7 @@
                                                     Padding="10,4"
                                                     VerticalAlignment="Center">
                                                 <TextBlock Text="{x:Bind CountLabel, Mode=OneWay}"
-                                                           FontSize="11.5"
+                                                           FontSize="12"
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             </Border>
 
@@ -236,7 +278,7 @@
                                     <StackPanel Visibility="{x:Bind IsExpanded, Mode=OneWay}">
                                         <Border Height="1" Background="{ThemeResource ShellHairlineBrush}" />
 
-                                        <TextBlock Text="No items detected in this category."
+                                        <TextBlock Text="No results here. Select Scan PC to refresh."
                                                    Visibility="{x:Bind IsEmpty, Mode=OneWay}"
                                                    FontSize="12"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -282,7 +324,7 @@
                                                                        FontWeight="Medium"
                                                                        TextTrimming="CharacterEllipsis" />
                                                             <TextBlock Text="{x:Bind Subtitle}"
-                                                                       FontSize="11.5"
+                                                                       FontSize="12"
                                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                                        TextTrimming="CharacterEllipsis" />
                                                         </StackPanel>
@@ -300,18 +342,18 @@
                                                             <Button Style="{StaticResource SubtleButtonStyle}"
                                                                     Tag="{x:Bind}"
                                                                     Click="RowClean_Click"
-                                                                    Height="28" Padding="8,0"
+                                                                    Height="34" Padding="8,0"
                                                                     AutomationProperties.Name="{x:Bind local:HomePage.CleanLabel(Title)}"
                                                                     ToolTipService.ToolTip="Clean this item">
                                                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                                                     <FontIcon Glyph="&#xEA99;" FontSize="12" Foreground="{ThemeResource CleanPrimaryBrush}" />
-                                                                    <TextBlock Text="Clean" FontSize="11.5" />
+                                                                    <TextBlock Text="Review" FontSize="12" />
                                                                 </StackPanel>
                                                             </Button>
                                                             <Button Style="{StaticResource SubtleButtonStyle}"
                                                                     Tag="{x:Bind}"
                                                                     Click="RowExclude_Click"
-                                                                    Width="30" Height="28" Padding="0"
+                                                                    Width="34" Height="34" Padding="0"
                                                                     AutomationProperties.Name="{x:Bind local:HomePage.ExcludeLabel(Title)}"
                                                                     ToolTipService.ToolTip="Exclude (Whitelist)">
                                                                 <FontIcon Glyph="&#xEA18;" FontSize="12" />
@@ -320,7 +362,7 @@
                                                                     Tag="{x:Bind}"
                                                                     Click="RowOpenLocation_Click"
                                                                     IsEnabled="{x:Bind HasPath}"
-                                                                    Width="30" Height="28" Padding="0"
+                                                                    Width="34" Height="34" Padding="0"
                                                                     AutomationProperties.Name="{x:Bind local:HomePage.OpenLocationLabel(Title)}"
                                                                     ToolTipService.ToolTip="Open location in Explorer">
                                                                 <FontIcon Glyph="&#xE838;" FontSize="12" />
@@ -341,7 +383,7 @@
 
         <Border Grid.Row="1" Background="{ThemeResource ShellHairlineBrush}" />
 
-        <!-- BOTTOM BULK ACTION BAR (Dry-run summary + Select All/None + Dry-Run Preview + Clean Selected) -->
+        <!-- Review is always shown before removal. -->
         <Grid Grid.Row="2"
               Background="{ThemeResource ShellFooterBrush}"
               Padding="20,12,20,12"
@@ -351,7 +393,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <StackPanel x:Name="SelectionText" Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <FontIcon Glyph="&#xE946;" FontSize="14" Foreground="{ThemeResource BrandAccentBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.SelectedSummary, Mode=OneWay}"
                            FontSize="12.5"
@@ -361,16 +403,12 @@
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button Content="Select All"
+                <Button IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}" Content="Select all"
                         Command="{x:Bind ViewModel.SelectAllCommand}"
                         Height="36" Padding="12,0" CornerRadius="8" />
-                <Button Content="Clear"
+                <Button IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}" Content="Clear"
                         Command="{x:Bind ViewModel.SelectNoneCommand}"
                         Height="36" Padding="12,0" CornerRadius="8" />
-                <Button Content="Dry-Run Preview"
-                        Click="DryRunPreview_Click"
-                        IsEnabled="{x:Bind ViewModel.CanCleanSelected, Mode=OneWay}"
-                        Height="36" Padding="14,0" CornerRadius="8" />
                 <Button Click="CleanSelected_Click"
                         AutomationProperties.Name="{x:Bind ViewModel.CleanButtonLabel, Mode=OneWay}"
                         IsEnabled="{x:Bind ViewModel.CanCleanSelected, Mode=OneWay}"

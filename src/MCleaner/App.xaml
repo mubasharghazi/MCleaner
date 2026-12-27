@@ -23,10 +23,11 @@
                     <SolidColorBrush x:Key="ShellHairlineBrush" Color="#E2E8F0" />
                     <SolidColorBrush x:Key="NavPillActiveBrush" Color="#E0F2FE" />
                     <SolidColorBrush x:Key="NavPillActiveTextBrush" Color="#0369A1" />
-                    <SolidColorBrush x:Key="BrandAccentBrush" Color="#0284C7" />
+                    <SolidColorBrush x:Key="BrandAccentBrush" Color="#0369A1" />
+                    <SolidColorBrush x:Key="ScanActionForegroundBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="BrandAccentSoftBrush" Color="#E0F2FE" />
                     <SolidColorBrush x:Key="BrandBadgeSoftBrush" Color="#E0F2FE" />
-                    <SolidColorBrush x:Key="CleanPrimaryBrush" Color="#059669" />
+                    <SolidColorBrush x:Key="CleanPrimaryBrush" Color="#047857" />
                     <SolidColorBrush x:Key="CleanPrimaryForegroundBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="CleanSuccessSoftBrush" Color="#D1FAE5" />
                     <SolidColorBrush x:Key="WarnSoftBrush" Color="#FEF3C7" />
@@ -49,10 +50,11 @@
                     <SolidColorBrush x:Key="NavPillActiveBrush" Color="#16324F" />
                     <SolidColorBrush x:Key="NavPillActiveTextBrush" Color="#38BDF8" />
                     <SolidColorBrush x:Key="BrandAccentBrush" Color="#38BDF8" />
+                    <SolidColorBrush x:Key="ScanActionForegroundBrush" Color="#082038" />
                     <SolidColorBrush x:Key="BrandAccentSoftBrush" Color="#132A43" />
                     <SolidColorBrush x:Key="BrandBadgeSoftBrush" Color="#132A43" />
-                    <SolidColorBrush x:Key="CleanPrimaryBrush" Color="#10B981" />
-                    <SolidColorBrush x:Key="CleanPrimaryForegroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CleanPrimaryBrush" Color="#34D399" />
+                    <SolidColorBrush x:Key="CleanPrimaryForegroundBrush" Color="#042C23" />
                     <SolidColorBrush x:Key="CleanSuccessSoftBrush" Color="#0D3326" />
                     <SolidColorBrush x:Key="WarnSoftBrush" Color="#3A2910" />
                     <SolidColorBrush x:Key="WarnTextBrush" Color="#FBBF24" />
@@ -62,6 +64,7 @@
                     <SolidColorBrush x:Key="TerminalBrush" Color="#0C101A" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
+                    <StaticResource x:Key="ScanActionForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />
                     <StaticResource x:Key="ShellHeaderBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
                     <StaticResource x:Key="ShellPanelBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
                     <StaticResource x:Key="ShellContentBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />

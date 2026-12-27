@@ -28,7 +28,12 @@
                 <ComboBoxItem Tag="Disk" Content="Disk Analyzer" />
                 <ComboBoxItem Tag="History" Content="History &amp; Reports" />
             </ComboBox>
-            <TextBlock x:Name="ToolStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <ProgressRing x:Name="ToolSpinner" IsActive="False" Width="20" Height="20" Visibility="Collapsed" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Name="ToolStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                <Button x:Name="CancelTool" Grid.Column="2" Visibility="Collapsed" Content="Cancel scan" Click="CancelScan_Click" />
+            </Grid>
         </StackPanel>
 
         <!-- TOOL PANELS -->
@@ -98,7 +103,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="LargePathBox" PlaceholderText="Folder to scan (e.g. C:\Users\You\Downloads)" VerticalAlignment="Center" />
+                        <TextBox AutomationProperties.Name="Folder to scan" x:Name="LargePathBox" PlaceholderText="Folder to scan (e.g. C:\Users\You\Downloads)" VerticalAlignment="Center" />
                         <ComboBox x:Name="LargeThresholdBox" Grid.Column="1" SelectedIndex="0" Width="120" VerticalAlignment="Center">
                             <ComboBoxItem Content="50 MB+" Tag="50" />
                             <ComboBoxItem Content="100 MB+" Tag="100" />
@@ -106,7 +111,7 @@
                             <ComboBoxItem Content="1 GB+" Tag="1024" />
                         </ComboBox>
                         <Button Grid.Column="2" Content="Find Large Files" Click="ScanLargeFiles_Click"
-                                Background="{ThemeResource BrandAccentBrush}" Foreground="#FFFFFF" BorderThickness="0" CornerRadius="8" Height="34" Padding="16,0" />
+                                Background="{ThemeResource BrandAccentBrush}" Foreground="{ThemeResource ScanActionForegroundBrush}" BorderThickness="0" CornerRadius="8" Height="34" Padding="16,0" />
                     </Grid>
 
                     <ListView x:Name="LargeFilesList" Grid.Row="1" SelectionMode="None">
@@ -158,9 +163,9 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="DupPathBox" PlaceholderText="Folder to scan for SHA-256 duplicates" VerticalAlignment="Center" />
+                        <TextBox AutomationProperties.Name="Folder to scan" x:Name="DupPathBox" PlaceholderText="Folder to scan for SHA-256 duplicates" VerticalAlignment="Center" />
                         <Button Grid.Column="1" Content="Find Duplicates" Click="ScanDuplicates_Click"
-                                Background="{ThemeResource BrandAccentBrush}" Foreground="#FFFFFF" BorderThickness="0" CornerRadius="8" Height="34" Padding="16,0" />
+                                Background="{ThemeResource BrandAccentBrush}" Foreground="{ThemeResource ScanActionForegroundBrush}" BorderThickness="0" CornerRadius="8" Height="34" Padding="16,0" />
                     </Grid>
 
                     <ListView x:Name="DuplicatesList" Grid.Row="1" SelectionMode="None">
@@ -213,9 +218,9 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="DiskPathBox" PlaceholderText="Drive or folder to analyze (e.g. C:\Users\You)" VerticalAlignment="Center" />
+                        <TextBox AutomationProperties.Name="Folder to scan" x:Name="DiskPathBox" PlaceholderText="Drive or folder to analyze (e.g. C:\Users\You)" VerticalAlignment="Center" />
                         <Button Grid.Column="1" Content="Analyze Space" Click="ScanDisk_Click"
-                                Background="{ThemeResource BrandAccentBrush}" Foreground="#FFFFFF" BorderThickness="0" CornerRadius="8" Height="34" Padding="16,0" />
+                                Background="{ThemeResource BrandAccentBrush}" Foreground="{ThemeResource ScanActionForegroundBrush}" BorderThickness="0" CornerRadius="8" Height="34" Padding="16,0" />
                     </Grid>
 
                     <ListView x:Name="DiskList" Grid.Row="1" SelectionMode="None">

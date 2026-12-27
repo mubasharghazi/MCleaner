@@ -18,6 +18,7 @@ public sealed partial class ToolsPage : Page
         DupPathBox.Text = Directory.Exists(downloads) ? downloads : userProfile;
         DiskPathBox.Text = userProfile;
 
+        Unloaded += (_, _) => _scan?.Cancel();
         ToolPicker.SelectedIndex = 0;
     }
 
@@ -30,6 +31,31 @@ public sealed partial class ToolsPage : Page
             if (CareBody.Content is not UserControl control || !control.IsLoaded || control.ActualWidth <= 0 ||
                 _tools.Count != i + 1 || CareScroll.Visibility != Visibility.Visible)
                 throw new InvalidOperationException($"Tool panel {i} did not load");
+        }
+    }
+
+    internal void OpenTool(string tag) => ToolPicker.SelectedItem = ToolPicker.Items.OfType<ComboBoxItem>().First(i => Equals(i.Tag, tag));
+
+    private CancellationTokenSource? _scan;
+    private void CancelScan_Click(object sender, RoutedEventArgs args) => _scan?.Cancel();
+    private async Task ScanFolderAsync(string folder, Func<CancellationToken, Task> work)
+    {
+        if (_scan != null) return;
+        if (!Directory.Exists(folder)) { ToolStatusText.Text = "Choose an accessible folder first."; return; }
+        using var source = new CancellationTokenSource();
+        _scan = source;
+        ToolPicker.IsEnabled = PanelLarge.IsEnabled = PanelDuplicates.IsEnabled = PanelDisk.IsEnabled = false;
+        CancelTool.Visibility = ToolSpinner.Visibility = Visibility.Visible;
+        ToolSpinner.IsActive = true;
+        try { await work(source.Token); }
+        catch (OperationCanceledException) { ToolStatusText.Text = "Scan cancelled. No files changed."; }
+        catch (Exception) { ToolStatusText.Text = "Scan failed. Check folder access and try again."; }
+        finally
+        {
+            _scan = null;
+            ToolPicker.IsEnabled = PanelLarge.IsEnabled = PanelDuplicates.IsEnabled = PanelDisk.IsEnabled = true;
+            ToolSpinner.IsActive = false;
+            CancelTool.Visibility = ToolSpinner.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -100,11 +126,16 @@ public sealed partial class ToolsPage : Page
         if (LargeThresholdBox.SelectedItem is ComboBoxItem { Tag: string s } && long.TryParse(s, out var parsed))
             minMb = parsed;
 
-        ToolStatusText.Text = $"Scanning {folder} for files >= {minMb} MB…";
-        var results = await Task.Run(() => DiskToolsService.FindLargeFiles([folder], minMb * 1024 * 1024, 100));
-        results.RemoveAll(x => FileSafety.Protected(x.FullPath));
-        LargeFilesList.ItemsSource = results;
-        ToolStatusText.Text = $"Found {results.Count} large file(s) ({ScanResult.FormatBytes(results.Sum(r => r.SizeBytes))})";
+        await ScanFolderAsync(folder, async ct =>
+        {
+            LargeFilesList.ItemsSource = null;
+            ToolStatusText.Text = $"Scanning {folder} for files >= {minMb} MB…";
+            var results = await Task.Run(() => DiskToolsService.FindLargeFiles([folder], minMb * 1024 * 1024, 100, ct), ct);
+            ct.ThrowIfCancellationRequested();
+            results.RemoveAll(x => FileSafety.Protected(x.FullPath));
+            LargeFilesList.ItemsSource = results;
+            ToolStatusText.Text = $"Found {results.Count} large file(s) ({ScanResult.FormatBytes(results.Sum(r => r.SizeBytes))})";
+        });
     }
 
     private async void DeleteLargeFile_Click(object sender, RoutedEventArgs e)
@@ -129,12 +160,17 @@ public sealed partial class ToolsPage : Page
     private async void ScanDuplicates_Click(object sender, RoutedEventArgs e)
     {
         var folder = DupPathBox.Text.Trim();
-        ToolStatusText.Text = $"Scanning {folder} for SHA-256 duplicates…";
-        var results = await Task.Run(() => DiskToolsService.FindDuplicates(folder));
-        results.RemoveAll(x => FileSafety.Protected(x.FullPath) || FileSafety.Protected(x.KeepPath));
-        DuplicatesList.ItemsSource = results;
-        var wasted = results.Where(r => !r.IsPrimaryCopy).Sum(r => r.SizeBytes);
-        ToolStatusText.Text = $"Found {results.Count} file(s) in duplicate groups ({ScanResult.FormatBytes(wasted)} reclaimable)";
+        await ScanFolderAsync(folder, async ct =>
+        {
+            DuplicatesList.ItemsSource = null;
+            ToolStatusText.Text = $"Scanning {folder} for SHA-256 duplicates…";
+            var results = await Task.Run(() => DiskToolsService.FindDuplicates(folder, ct: ct), ct);
+            ct.ThrowIfCancellationRequested();
+            results.RemoveAll(x => FileSafety.Protected(x.FullPath) || FileSafety.Protected(x.KeepPath));
+            DuplicatesList.ItemsSource = results;
+            var wasted = results.Where(r => !r.IsPrimaryCopy).Sum(r => r.SizeBytes);
+            ToolStatusText.Text = $"Found {results.Count} file(s) in duplicate groups ({ScanResult.FormatBytes(wasted)} reclaimable)";
+        });
     }
 
     private async void DeleteDuplicate_Click(object sender, RoutedEventArgs e)
@@ -159,10 +195,15 @@ public sealed partial class ToolsPage : Page
     private async void ScanDisk_Click(object sender, RoutedEventArgs e)
     {
         var folder = DiskPathBox.Text.Trim();
-        ToolStatusText.Text = $"Analyzing disk usage in {folder}…";
-        var results = await Task.Run(() => DiskToolsService.AnalyzeDiskSpace(folder));
-        DiskList.ItemsSource = results;
-        ToolStatusText.Text = $"Analyzed {results.Count} folders ({ScanResult.FormatBytes(results.Sum(r => r.SizeBytes))} total)";
+        await ScanFolderAsync(folder, async ct =>
+        {
+            DiskList.ItemsSource = null;
+            ToolStatusText.Text = $"Analyzing disk usage in {folder}…";
+            var results = await Task.Run(() => DiskToolsService.AnalyzeDiskSpace(folder, ct: ct), ct);
+            ct.ThrowIfCancellationRequested();
+            DiskList.ItemsSource = results;
+            ToolStatusText.Text = $"Analyzed {results.Count} folders ({ScanResult.FormatBytes(results.Sum(r => r.SizeBytes))} total)";
+        });
     }
 
     // --- Cleaning History & Report Export -------------------------------------

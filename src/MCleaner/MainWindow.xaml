@@ -40,7 +40,7 @@
                 <Image Source="ms-appx:///Assets/BrandLogo.png"
                        Width="26" Height="26"
                        VerticalAlignment="Center" />
-                <TextBlock Text="MCleaner"
+                <TextBlock x:Name="BrandName" Text="MCleaner"
                            FontSize="16"
                            FontWeight="Bold"
                            VerticalAlignment="Center" />

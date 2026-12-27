@@ -103,9 +103,7 @@ public partial class App : Application
         MainWindow.Activate();
         if (cmdArgs.Contains("/VERIFYUI", StringComparer.OrdinalIgnoreCase)) VerifyUiAsync(MainWindow);
 
-        // window first, then read Winapp2 in the background while the first tab gets built.
-        // before Activate the window came up 66 ms later
-        ViewModels.CleanerPageViewModel.StartPreload();
+        // Load the full catalogue only for Advanced Cleaning or Rules.
 
         //Remember size for next launch
         MainWindow.Closed += (_, _) =>

@@ -48,7 +48,8 @@ public partial class DashboardGroupCardViewModel : ObservableObject
     public bool IsEmpty => Items.Count == 0;
     public long TotalBytes => Items.Sum(i => i.SizeBytes);
     public string TotalSizeText => TotalBytes > 0 ? ScanResult.FormatBytes(TotalBytes) : "0 B";
-    public string CountLabel => Items.Count == 1 ? "1 item" : $"{Items.Count} items";
+    public int FileCount => Items.Sum(i => i.ScanResult?.FilesToDelete.Count ?? 1);
+    public string CountLabel => Key.StartsWith("Basic") ? $"{FileCount:N0} files" : Items.Count == 1 ? "1 item" : $"{Items.Count} items";
 
     [RelayCommand]
     private void ToggleExpand() => IsExpanded = !IsExpanded;
@@ -89,18 +90,17 @@ public partial class DashboardViewModel : ObservableObject
     public int SelectedCount => Groups.SelectMany(g => g.Items).Count(i => i.IsSelected);
     public long SelectedBytes => Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).Sum(i => i.SizeBytes);
     public string SelectedSummary => SelectedCount > 0
-        ? $"Dry-run preview: {SelectedCount} selected · {ScanResult.FormatBytes(SelectedBytes)} selected for review"
+        ? $"{SelectedCount} selected · {ScanResult.FormatBytes(SelectedBytes)}"
         : HasScanned
             ? "No items selected."
             : "Scan first to preview items. No changes until you confirm.";
     public bool CanCleanSelected => !IsBusy && SelectedCount > 0;
     public string CleanButtonLabel => SelectedCount > 0
-        ? $"Clean Selected ({ScanResult.FormatBytes(SelectedBytes)})"
-        : "Clean Selected";
+        ? $"Review ({ScanResult.FormatBytes(SelectedBytes)})"
+        : "Review selection";
 
     public DashboardViewModel()
     {
-        InitializeGroups();
         OnModeIndexChanged(0);
         LoadDiskSummary();
     }
@@ -108,6 +108,17 @@ public partial class DashboardViewModel : ObservableObject
     private void InitializeGroups()
     {
         Groups.Clear();
+        if (ModeIndex == 0)
+        {
+            void Category(string key, string title, string description, string glyph, byte r, byte g, byte b) =>
+                Groups.Add(new DashboardGroupCardViewModel { Key = key, Title = title, Description = description, Glyph = glyph,
+                    AccentBrush = new SolidColorBrush(ColorHelper.FromArgb(255, r, g, b)),
+                    SoftBadgeBrush = new SolidColorBrush(ColorHelper.FromArgb(34, r, g, b)) });
+            Category("BasicTemp", "Temporary files", "Local .tmp files older than 7 days", "\uE8B7", 24, 141, 203);
+            Category("BasicLogs", "Temporary logs", "Older than 14 days · Optional", "\uE9D5", 142, 100, 214);
+            Category("BasicDumps", "Crash reports", "Older than 30 days · Optional", "\uE9D9", 204, 122, 20);
+            return;
+        }
         Groups.Add(new DashboardGroupCardViewModel
         {
             Key = "Browsers",
@@ -239,11 +250,11 @@ public partial class DashboardViewModel : ObservableObject
 
     partial void OnModeIndexChanged(int value)
     {
-        foreach (var group in Groups) { group.Items.Clear(); group.RefreshSummary(); }
+        InitializeGroups();
         HasScanned = false;
         HasBanner = false;
         HeroHeadline = value == 0 ? "Basic Cleaning" : "Advanced Cleaning";
-        HeroSubtext = value == 0 ? "Preview temporary files older than 7 days. No registry or browser history." : "Preview selected rules and large files. Nothing is preselected for removal.";
+        HeroSubtext = value == 0 ? "Check old temporary files, logs and crash reports. Your documents, history and registry stay out of this scan." : "Preview selected rules and large files. Nothing is preselected for removal.";
         HealthLabel = "Not scanned";
         NotifySelectionSummary();
     }
@@ -273,19 +284,16 @@ public partial class DashboardViewModel : ObservableObject
             g.RefreshSummary();
         }
 
+        NotifySelectionSummary();
         try
         {
             if (AppSettings.LoadFailed) throw new InvalidOperationException("Cannot load exclusions.");
             bool basic = ModeIndex == 0;
-            var cutoff = DateTime.UtcNow.AddDays(-7);
+            var scanTime = DateTime.UtcNow;
             List<CleanerEntry> allEntries;
             if (basic)
             {
-                var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Temp");
-                if (!Directory.Exists(root) || (File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0)
-                    throw new IOException("User temporary folder unavailable.");
-                allEntries = [new CleanerEntry { Name = "Old temporary files (.tmp, 7+ days)",
-                    FileKeys = [new FileKeyEntry { Path = root, Pattern = "*.tmp", Flag = FileKeyFlag.Recurse }] }];
+                allEntries = BasicScan.Entries(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
             }
             else
             {
@@ -298,11 +306,12 @@ public partial class DashboardViewModel : ObservableObject
                     ? settings.SelectedEntries.Contains(e.Name) : e.Default).ToList();
             }
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var totalSteps = Math.Max(1, allEntries.Count + 1);
+            var totalSteps = Math.Max(1, allEntries.Count + (basic ? 0 : 1));
             int done = 0;
 
             var bucketed = new Dictionary<string, List<DashboardItemViewModel>>
             {
+                ["BasicTemp"] = [], ["BasicLogs"] = [], ["BasicDumps"] = [],
                 ["Browsers"] = [],
                 ["System"] = [],
                 ["Apps"] = [],
@@ -316,6 +325,7 @@ public partial class DashboardViewModel : ObservableObject
                 LiveStatus = $"Inspecting {entry.Name}…";
 
                 var res = await _cleaner.AnalyzeAsync(entry, null, token);
+                if (basic) await Task.Run(() => BasicScan.Filter(res, scanTime, token), token);
                 done++;
                 ScanProgress = Math.Round(done * 90.0 / totalSteps, 1);
 
@@ -324,12 +334,11 @@ public partial class DashboardViewModel : ObservableObject
 
                 if (entry.VolumeCache is null)
                 {
-                    if (basic) res.FilesToDelete.RemoveAll(f => !res.FileWriteTimesUtc.TryGetValue(f, out var when) || when >= cutoff || !f.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase));
                     res.FilesToDelete.RemoveAll(f => !seen.Add(f));
                     res.TotalBytes = res.FilesToDelete.Sum(f => res.FileSizes.GetValueOrDefault(f));
                     if (res.FilesToDelete.Count == 0 && res.RegistryToDelete.Count == 0) continue;
                 }
-                var groupKey = basic ? "System" : res.RegistryToDelete.Count > 0 ? "Registry" : ClassifyEntry(entry, res);
+                var groupKey = basic ? (entry.Name switch { BasicScan.Temp => "BasicTemp", BasicScan.Logs => "BasicLogs", _ => "BasicDumps" }) : res.RegistryToDelete.Count > 0 ? "Registry" : ClassifyEntry(entry, res);
                 var firstPath = res.FilesToDelete.FirstOrDefault(Path.IsPathFullyQualified);
                 var subtitle = BuildSubtitle(res) + (string.IsNullOrEmpty(entry.Warning) ? "" : " • " + entry.Warning);
 
@@ -341,7 +350,7 @@ public partial class DashboardViewModel : ObservableObject
                     SizeBytes = res.TotalBytes,
                     PrimaryPath = firstPath,
                     ScanResult = res,
-                    IsSelected = basic,
+                    IsSelected = basic && entry.Name == BasicScan.Temp,
                     OnSelectionChanged = NotifySelectionSummary
                 });
             }
@@ -375,6 +384,7 @@ public partial class DashboardViewModel : ObservableObject
 
             }
 
+            token.ThrowIfCancellationRequested();
             foreach (var g in Groups)
             {
                 foreach (var item in bucketed[g.Key].OrderByDescending(i => i.SizeBytes))
@@ -388,13 +398,13 @@ public partial class DashboardViewModel : ObservableObject
             NotifySelectionSummary();
 
             var totalFound = Groups.Sum(g => g.TotalBytes);
-            var totalCount = Groups.Sum(g => g.ItemCount);
+            var totalCount = Groups.Sum(g => basic ? g.FileCount : g.ItemCount);
             HeroHeadline = totalCount > 0
-                ? $"{ScanResult.FormatBytes(totalFound)} Found Across {totalCount} Items"
+                ? $"{ScanResult.FormatBytes(totalFound)} found · {totalCount:N0} {(basic ? "files" : "items")}"
                 : "No matches in this scan";
             HeroSubtext = totalCount > 0
-                ? "Dry-run preview complete. Review cards below, use inline row actions, or clean selected items from the bottom bar."
-                : "No eligible files or entries found for the selected mode.";
+                ? basic ? "Only old .tmp files are selected by default. Review the list before removing anything." : "Select the items you want to remove, then review your selection."
+                : basic ? "No old files found in the locations checked. Use Advanced Cleaning for a broader scan." : "No matching items. You can adjust the scan in Rules.";
             LiveStatus = "Dry-run preview ready.";
         }
         catch (OperationCanceledException)

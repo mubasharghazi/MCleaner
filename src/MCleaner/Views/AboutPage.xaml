@@ -6,7 +6,7 @@
     Background="Transparent">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="24,20,24,28" Spacing="16" MaxWidth="820" HorizontalAlignment="Left">
+        <StackPanel Margin="24,20,24,28" Spacing="16" HorizontalAlignment="Stretch">
 
             <!-- Product Identity Card -->
             <Border Background="{ThemeResource ShellContentBrush}"
@@ -29,7 +29,7 @@
                             <TextBlock Text="MCleaner" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
                             <Border Background="{ThemeResource BrandBadgeSoftBrush}"
                                     CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
-                                <TextBlock Text="CLASSIC PRO" FontSize="10" FontWeight="SemiBold"
+                                <TextBlock Text="WINDOWS x64" FontSize="10" FontWeight="SemiBold"
                                            CharacterSpacing="60"
                                            Foreground="{ThemeResource BrandAccentBrush}" />
                             </Border>

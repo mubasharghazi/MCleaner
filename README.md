@@ -8,11 +8,11 @@ MCleaner is a WinUI 3 desktop app for reviewing and cleaning application, browse
 
 ## Features
 
-**New in v1.1.0:** Basic and Advanced Cleaning and expanded system tools. Use a Windows test machine or VM first. No optional executables or cloud accounts are bundled.
+**New in v1.1.1:** Basic and Advanced Cleaning and expanded system tools. Use a Windows test machine or VM first. No optional executables or cloud accounts are bundled.
 
 | Where | Feature | Behavior and setup |
 |---|---|---|
-| Home | Basic Cleaning | Default preview of `.tmp` files older than seven days in the current user's local Temp folder. No browser or registry rules. Review before removing. |
+| Home | Basic Cleaning | Preview .tmp files older than 7 days, optional Temp logs older than 14 days and optional crash reports older than 30 days. Only .tmp files start selected. No browser or registry rules. Review before removing. |
 | Home | Advanced Cleaning | Scan selected rules and large files. Manually select results. Registry rules require an export, and permanent deletions bypass the Recycle Bin. |
 | Tools | Performance Optimizer | Refresh installed power plans, select a plan, confirm, or restore the previous plan in the same session. Review startup programs. No promised speed or battery gains. |
 | Tools | Cloud Drive Cleaner | Optional [rclone](https://github.com/rclone/rclone) for Google Drive. See below for scope and setup. |
@@ -111,7 +111,7 @@ The underlying cleaning engine (`src/MCleaner.Core`) is derived from the MIT-lic
 
 ## Local verification
 
-On Windows x64 with PowerShell 7 and .NET 10, run `pwsh -File ./Verify-Source.ps1` from a freshly extracted folder. The script builds the app and checks temporary fixtures and packaged resources, not UI behavior or installation. Use a new version and tag for any future release; do not reuse v1.1.0.
+On Windows x64 with PowerShell 7 and .NET 10, run `pwsh -File ./Verify-Source.ps1` from a freshly extracted folder. The script builds the app and checks temporary fixtures and packaged resources, not UI behavior or installation. Use a new version and tag for any future release; do not reuse v1.1.1.
 
 MCleaner rechecks ordinary files by size and UTC modification time before deletion. This is not an atomic identity check: identical metadata or a last-moment change can escape detection. Review rules and back up important data. Scheduled logs omit candidate paths. The updated workflow stages releases as drafts until archive checks and checksum verification pass.
 

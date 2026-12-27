@@ -20,8 +20,8 @@ try {
         if ($ui.HasExited) { throw 'Installed app exited during navigation checks' }
         if ($ui.MainWindowTitle -eq 'MCleaner - UI checks passed' -and $ui.Responding) { break }
     }
-    if ($i -ge 45 -or (Test-Path "$env:APPDATA/MCleaner/crash.log")) { throw 'Installed UI navigation failed' }
-    Write-Host 'PASS: installed app opened Home, switched modes, loaded six tool panels, About and returned to Home'
+    if ($i -ge 45 -or (Test-Path "$env:APPDATA/MCleaner/crash.log")) { if (Test-Path "$env:APPDATA/MCleaner/crash.log") { Get-Content "$env:APPDATA/MCleaner/crash.log" -First 8 }; throw 'Installed UI navigation failed' }
+    Write-Host 'PASS: installed app checked Home at 880 and 1560, Basic preview, Advanced mode, six tool panels, three shortcuts, About and Home'
 } finally {
     if (!$ui.HasExited) { $ui.Kill(); $ui.WaitForExit() }
 }
